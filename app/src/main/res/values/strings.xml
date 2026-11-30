@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">Qin Power</string>
+    <string name="app_subtitle">Controllo tasto assistente · Qin F25</string>
+
+    <!-- System service labels & descriptions -->
+    <string name="accessibility_service_label">Qin Power (Tasto Assistente)</string>
+    <string name="accessibility_service_description">Permette a Qin Power di spegnere lo schermo, aprire il menu di spegnimento e riavvio e gestire eventuali tasti fisici aggiuntivi. Non legge né raccoglie alcun contenuto dello schermo.</string>
+    <string name="device_admin_label">Qin Power (Blocco schermo)</string>
+    <string name="device_admin_description">Consente di spegnere lo schermo sui dispositivi con Android precedente ad Android 9.</string>
+
+    <!-- Status header -->
+    <string name="status_ready">PRONTO</string>
+    <string name="status_setup_needed">CONFIGURA</string>
+    <string name="status_ready_desc">Tasto assistente configurato e operativo</string>
+    <string name="status_setup_desc">Completa i passaggi qui sotto per attivare il tasto</string>
+
+    <!-- Mapping schematic -->
+    <string name="mapping_section_title">FUNZIONI DEL TASTO ASSISTENTE</string>
+    <string name="mapping_short_title">Pressione singola</string>
+    <string name="mapping_short_desc">Accende o spegne lo schermo</string>
+    <string name="mapping_double_title">Doppio clic rapido</string>
+    <string name="mapping_double_desc">Apre il menu spegnimento / riavvio</string>
+    <string name="mapping_long_title">Pressione prolungata</string>
+    <string name="mapping_long_desc">Apre il menu spegnimento / riavvio</string>
+    <string name="mapping_alt_key_badge">Tasto alternativo: %1$s · %2$d ms</string>
+
+    <!-- Setup steps -->
+    <string name="setup_section_title">CONFIGURAZIONE INIZIALE</string>
+    <string name="step_assistant_title">1. App assistente predefinita</string>
+    <string name="step_assistant_desc">Seleziona Qin Power come app assistente digitale per intercettare il tasto dedicato del Qin F25.</string>
+    <string name="step_assistant_active">Selezionata come assistente</string>
+    <string name="step_assistant_inactive">Non ancora selezionata</string>
+    <string name="step_assistant_button">Imposta assistente</string>
+    <string name="step_assistant_button_change">Apri impostazioni</string>
+
+    <string name="step_accessibility_title">2. Servizio di accessibilità</string>
+    <string name="step_accessibility_desc">Necessario per spegnere lo schermo e aprire il menu nativo di spegnimento e riavvio.</string>
+    <string name="step_accessibility_active">Servizio attivo</string>
+    <string name="step_accessibility_inactive">Servizio disattivato</string>
+    <string name="step_accessibility_button">Attiva accessibilità</string>
+    <string name="step_accessibility_button_manage">Gestisci</string>
+
+    <string name="step_admin_title">Amministratore dispositivo (Android &lt; 9)</string>
+    <string name="step_admin_desc">Richiesto solo su versioni Android precedenti alla 9 per spegnere lo schermo.</string>
+    <string name="step_admin_active">Attivo</string>
+    <string name="step_admin_inactive">Non attivo</string>
+    <string name="step_admin_button">Attiva blocco</string>
+
+    <!-- Quick test actions -->
+    <string name="test_section_title">TEST RAPIDO</string>
+    <string name="test_lock_button">Spegni schermo</string>
+    <string name="test_power_menu_button">Menu spegnimento</string>
+    <string name="test_accessibility_required_msg">Attiva prima il servizio di accessibilità Qin Power nelle impostazioni.</string>
+    <string name="test_power_menu_failed_msg">Impossibile aprire il menu di spegnimento su questo dispositivo.</string>
+    <string name="test_lock_failed_msg">Impossibile spegnere lo schermo: verifica il servizio di accessibilità.</string>
+
+    <!-- Hardware key detection & tuning -->
+    <string name="tuning_section_title">CALIBRAZIONE QIN F25</string>
+    <string name="double_tap_fallback_title">Doppio clic → Menu spegnimento</string>
+    <string name="double_tap_fallback_desc">2 clic rapidi sul tasto assistente aprono il menu spegnimento e riavvio</string>
+    <string name="double_tap_window_title">Finestra doppio clic</string>
+    <string name="double_tap_window_desc">Valori bassi: blocco schermo più istantaneo · Valori alti: doppio clic più comodo</string>
+    <string name="duration_ms_value">%1$d ms</string>
+
+    <string name="haptic_title">Feedback aptico</string>
+    <string name="haptic_desc">Leggera vibrazione alla conferma del blocco o del menu spegnimento</string>
+
+    <string name="alt_key_section_title">PRESSIONE PROLUNGATA (OPZIONALE)</string>
+    <string name="alt_key_note">Il firmware stock del Qin F25 non espone la durata del tasto assistente. Puoi associare qui un altro tasto fisico (o il tasto assistente se rimappato via root .kl).</string>
+    <string name="key_detect_title">Tasto fisico per pressione prolungata</string>
+    <string name="key_detect_default">Nessun tasto alternativo impostato</string>
+    <string name="key_detect_listening">Premi ora un tasto fisico del Qin F25…</string>
+    <string name="key_detect_button">Rileva tasto alternativo</string>
+    <string name="key_detect_cancel">Annulla</string>
+    <string name="key_detect_reset">Ripristina</string>
+    <string name="key_detect_need_accessibility">Attiva il servizio di accessibilità per rilevare un tasto fisico.</string>
+    <string name="key_detect_success">Tasto memorizzato: %1$s</string>
+
+    <string name="long_press_duration_title">Durata pressione prolungata</string>
+
+    <!-- Telemetry & diagnostics -->
+    <string name="telemetry_section_title">ULTIMA ATTIVITÀ E DIAGNOSTICA</string>
+    <string name="telemetry_empty">Nessun comando eseguito finora. Premi il tasto assistente per provare.</string>
+    <string name="telemetry_physical_key_label">Tasto fisico:</string>
+    <string name="telemetry_assist_event_label">Trigger assistente:</string>
+    <string name="telemetry_none">—</string>
+
+    <!-- Accessibility / content descriptions -->
+    <string name="cd_power_emblem">Icona controllo alimentazione Qin Power</string>
+    <string name="cd_short_press_icon">Icona pressione singola accensione schermo</string>
+    <string name="cd_long_press_icon">Icona menu spegnimento e riavvio</string>
+    <string name="cd_step_status">Stato passaggio configurazione</string>
+    <string name="cd_refresh_status">Aggiorna stato permessi</string>
+    <string name="cd_key_detect_icon">Icona rilevamento tasto fisico</string>
+    <string name="cd_lock_screen">Spegni schermo</string>
+    <string name="cd_power_menu">Apri menu spegnimento e riavvio</string>
+</resources>
