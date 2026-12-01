@@ -1,9 +1,17 @@
 package com.example.service
 
+import android.Manifest
+import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -12,50 +20,40 @@ import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
+import androidx.core.content.ContextCompat
+import com.example.R
+import com.example.data.AppLanguageManager
+import com.example.data.ButtonAction
 import com.example.data.PowerSettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.concurrent.atomic.AtomicBoolean
 
 sealed class PowerActionResult {
     data object Success : PowerActionResult()
     data object AccessibilityRequired : PowerActionResult()
+    data object CameraPermissionRequired : PowerActionResult()
+    data object Unsupported : PowerActionResult()
     data object Failed : PowerActionResult()
 }
 
-data class CapturedKeyEvent(
-    val keyCode: Int,
-    val scanCode: Int,
-    val label: String,
-    val timestampMs: Long = System.currentTimeMillis(),
-)
-
-data class KeyDiagnosticState(
-    val lastPhysicalKeyInfo: String = "",
+data class DiagnosticState(
     val lastAssistEventInfo: String = "",
-)
-
-private data class ObservedHardwareKey(
-    val keyCode: Int,
-    val scanCode: Int,
-    val elapsedMs: Long,
 )
 
 object PowerActionController {
 
-    private const val KEY_EVENT_DEBOUNCE_MS = 750L
     private const val POST_LOCK_BOUNCE_MS = 900L
     private const val RECENT_SCREEN_ON_WINDOW_MS = 950L
     private const val WAKE_LOCK_TIMEOUT_MS = 2500L
-    private const val AUTO_CORRELATE_WINDOW_MS = 700L
 
     private val mainHandler = Handler(Looper.getMainLooper())
-
-    @Volatile
-    private var lastKeyEventHandledElapsedMs: Long = 0L
+    private val torchCallbackRegistered = AtomicBoolean(false)
 
     @Volatile
     private var lastLockActionElapsedMs: Long = 0L
@@ -67,24 +65,16 @@ object PowerActionController {
     private var lastScreenOffElapsedMs: Long = 0L
 
     @Volatile
-    private var lastObservedHardwareKey: ObservedHardwareKey? = null
+    private var isTorchEnabled: Boolean = false
+
+    @Volatile
+    private var torchCameraId: String? = null
 
     @Volatile
     private var pendingSinglePressRunnable: Runnable? = null
 
-    private val _isListeningForKey = MutableStateFlow(false)
-    val isListeningForKey: StateFlow<Boolean> = _isListeningForKey.asStateFlow()
-
-    private val _lastCapturedKey = MutableStateFlow<CapturedKeyEvent?>(null)
-    val lastCapturedKey: StateFlow<CapturedKeyEvent?> = _lastCapturedKey.asStateFlow()
-
-    private val _systemInterceptNotice = MutableStateFlow<String?>(null)
-    val systemInterceptNotice: StateFlow<String?> = _systemInterceptNotice.asStateFlow()
-
-    private val _diagnostics = MutableStateFlow(KeyDiagnosticState())
-    val diagnostics: StateFlow<KeyDiagnosticState> = _diagnostics.asStateFlow()
-
-    private var captureTimeoutRunnable: Runnable? = null
+    private val _diagnostics = MutableStateFlow(DiagnosticState())
+    val diagnostics: StateFlow<DiagnosticState> = _diagnostics.asStateFlow()
 
     fun onScreenTurnedOn() {
         lastScreenOnElapsedMs = SystemClock.elapsedRealtime()
@@ -94,116 +84,31 @@ object PowerActionController {
         lastScreenOffElapsedMs = SystemClock.elapsedRealtime()
     }
 
-    fun markKeyEventHandled() {
-        lastKeyEventHandledElapsedMs = SystemClock.elapsedRealtime()
-    }
+    fun ensureTorchCallbackRegistered(context: Context) {
+        if (!torchCallbackRegistered.compareAndSet(false, true)) return
+        val appContext = context.applicationContext
+        val cameraManager = appContext.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+            ?: return
+        runCatching {
+            val id = findFlashCameraId(cameraManager)
+            torchCameraId = id
+            cameraManager.registerTorchCallback(
+                object : CameraManager.TorchCallback() {
+                    override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+                        if (torchCameraId == null || cameraId == torchCameraId) {
+                            torchCameraId = cameraId
+                            isTorchEnabled = enabled
+                        }
+                    }
 
-    fun recordPhysicalKeyDiagnostic(event: KeyEvent) {
-        val actionLabel = when (event.action) {
-            KeyEvent.ACTION_DOWN -> if (event.isLongPress) "DOWN·LONG" else "DOWN"
-            KeyEvent.ACTION_UP -> if (event.isCanceled) "UP·CANC" else "UP"
-            else -> "ACT_${event.action}"
-        }
-        val summary = "${formatKeyLabel(event.keyCode, event.scanCode)} · $actionLabel"
-        _diagnostics.update { it.copy(lastPhysicalKeyInfo = summary) }
-    }
-
-    fun recordObservedCandidateKey(event: KeyEvent) {
-        if (!isSafeAutoLearnKey(event.keyCode, event.scanCode)) return
-        recordPhysicalKeyDiagnostic(event)
-        if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
-            lastObservedHardwareKey = ObservedHardwareKey(
-                keyCode = event.keyCode,
-                scanCode = event.scanCode,
-                elapsedMs = SystemClock.elapsedRealtime(),
+                    override fun onTorchModeUnavailable(cameraId: String) {
+                        if (cameraId == torchCameraId) {
+                            isTorchEnabled = false
+                        }
+                    }
+                },
+                mainHandler,
             )
-        }
-    }
-
-    fun startKeyCapture(timeoutMs: Long = 10_000L) {
-        cancelKeyCapture()
-        _isListeningForKey.value = true
-        val runnable = Runnable {
-            _isListeningForKey.value = false
-        }
-        captureTimeoutRunnable = runnable
-        mainHandler.postDelayed(runnable, timeoutMs)
-    }
-
-    fun cancelKeyCapture() {
-        captureTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
-        captureTimeoutRunnable = null
-        _isListeningForKey.value = false
-    }
-
-    fun completeKeyCapture(context: Context, keyCode: Int, scanCode: Int) {
-        cancelKeyCapture()
-        val label = formatKeyLabel(keyCode, scanCode)
-        val repo = PowerSettingsRepository.getInstance(context)
-        repo.setCustomKey(keyCode = keyCode, scanCode = scanCode, label = label)
-        repo.recordAction("Tasto configurato: $label")
-        _lastCapturedKey.value = CapturedKeyEvent(keyCode, scanCode, label)
-        vibrateFeedback(context, heavy = false)
-    }
-
-    fun clearLastCapturedKeyNotice() {
-        _lastCapturedKey.value = null
-    }
-
-    fun clearSystemInterceptNotice() {
-        _systemInterceptNotice.value = null
-    }
-
-    fun formatKeyLabel(keyCode: Int, scanCode: Int): String {
-        val codeName = if (keyCode > 0) {
-            KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_")
-        } else {
-            "SCAN_$scanCode"
-        }
-        return if (scanCode > 0) {
-            "$codeName (code $keyCode · scan $scanCode)"
-        } else {
-            "$codeName (code $keyCode)"
-        }
-    }
-
-    fun isSafeAutoLearnKey(keyCode: Int, scanCode: Int): Boolean {
-        if (keyCode <= 0 && scanCode <= 0) return false
-        return when (keyCode) {
-            KeyEvent.KEYCODE_HOME,
-            KeyEvent.KEYCODE_BACK,
-            KeyEvent.KEYCODE_POWER,
-            KeyEvent.KEYCODE_VOLUME_UP,
-            KeyEvent.KEYCODE_VOLUME_DOWN,
-            KeyEvent.KEYCODE_VOLUME_MUTE,
-            KeyEvent.KEYCODE_DPAD_UP,
-            KeyEvent.KEYCODE_DPAD_DOWN,
-            KeyEvent.KEYCODE_DPAD_LEFT,
-            KeyEvent.KEYCODE_DPAD_RIGHT,
-            KeyEvent.KEYCODE_DPAD_CENTER,
-            KeyEvent.KEYCODE_ENTER,
-            KeyEvent.KEYCODE_NUMPAD_ENTER,
-            KeyEvent.KEYCODE_DEL,
-            KeyEvent.KEYCODE_FORWARD_DEL,
-            KeyEvent.KEYCODE_SPACE,
-            KeyEvent.KEYCODE_TAB,
-            KeyEvent.KEYCODE_MENU,
-            KeyEvent.KEYCODE_APP_SWITCH,
-            KeyEvent.KEYCODE_CALL,
-            KeyEvent.KEYCODE_ENDCALL,
-            KeyEvent.KEYCODE_STAR,
-            KeyEvent.KEYCODE_POUND,
-            KeyEvent.KEYCODE_SOFT_LEFT,
-            KeyEvent.KEYCODE_SOFT_RIGHT,
-            KeyEvent.KEYCODE_SHIFT_LEFT,
-            KeyEvent.KEYCODE_SHIFT_RIGHT,
-            KeyEvent.KEYCODE_ALT_LEFT,
-            KeyEvent.KEYCODE_ALT_RIGHT -> false
-            else -> {
-                val isDigit = keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9
-                val isLetter = keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z
-                !isDigit && !isLetter
-            }
         }
     }
 
@@ -249,19 +154,151 @@ object PowerActionController {
         return dpm.isAdminActive(adminComponent)
     }
 
+    fun hasCameraPermission(context: Context): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CAMERA,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
     fun shouldWakeInsteadOfLock(context: Context): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
         if (!pm.isInteractive) return true
         val now = SystemClock.elapsedRealtime()
-        val justWoke = lastScreenOnElapsedMs > 0L &&
+        return lastScreenOnElapsedMs > 0L &&
             (now - lastScreenOnElapsedMs) < RECENT_SCREEN_ON_WINDOW_MS &&
             lastScreenOnElapsedMs >= lastScreenOffElapsedMs
-        return justWoke
+    }
+
+    /**
+     * Entry point called by VoiceInteractionSession or AssistTriggerActivity whenever
+     * the Qin F25 assistant key is pressed. Returns true if the Activity should wake the screen.
+     */
+    fun handleAssistInvocation(
+        context: Context,
+        diagnosticDetail: String,
+    ): Boolean {
+        _diagnostics.update { it.copy(lastAssistEventInfo = diagnosticDetail) }
+        ensureTorchCallbackRegistered(context)
+
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastLockActionElapsedMs < POST_LOCK_BOUNCE_MS) {
+            return false
+        }
+
+        val settings = PowerSettingsRepository.getInstance(context).currentSettings
+        val localized = AppLanguageManager.localizedContext(context)
+        val screenSleepingOrJustWoke = shouldWakeInsteadOfLock(context)
+
+        // If Single Press is Toggle Screen and the display is off, wake immediately without waiting
+        if (screenSleepingOrJustWoke && settings.singlePressAction == ButtonAction.TOGGLE_SCREEN) {
+            cancelPendingSinglePress()
+            wakeScreen(context, localized.getString(R.string.source_single_press))
+            return true
+        }
+
+        if (settings.isDoublePressEnabled) {
+            val existing = pendingSinglePressRunnable
+            if (existing != null) {
+                cancelPendingSinglePress()
+                val source = localized.getString(R.string.source_double_press)
+                executeAction(context, settings.doublePressAction, source, heavyHaptic = true)
+                return settings.doublePressAction.requiresScreenWake && screenSleepingOrJustWoke
+            }
+
+            val appCtx = context.applicationContext
+            val actionToRun = settings.singlePressAction
+            val source = localized.getString(R.string.source_single_press)
+            val runnable = Runnable {
+                pendingSinglePressRunnable = null
+                executeAction(appCtx, actionToRun, source, heavyHaptic = false)
+            }
+            pendingSinglePressRunnable = runnable
+            mainHandler.postDelayed(runnable, settings.doubleTapWindowMs)
+            return false
+        }
+
+        val source = localized.getString(R.string.source_single_press)
+        executeAction(context, settings.singlePressAction, source, heavyHaptic = false)
+        return settings.singlePressAction.requiresScreenWake && screenSleepingOrJustWoke
+    }
+
+    fun executeAction(
+        context: Context,
+        action: ButtonAction,
+        source: String,
+        heavyHaptic: Boolean = false,
+    ): PowerActionResult {
+        ensureTorchCallbackRegistered(context)
+        if (action == ButtonAction.NONE) {
+            return PowerActionResult.Success
+        }
+
+        if (action.requiresScreenWake) {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            if (pm != null && !pm.isInteractive) {
+                wakeScreen(context, source, recordLog = false)
+            }
+        }
+
+        return when (action) {
+            ButtonAction.NONE -> PowerActionResult.Success
+            ButtonAction.TOGGLE_SCREEN -> toggleScreen(context, source)
+            ButtonAction.POWER_MENU -> openPowerMenu(context, source)
+            ButtonAction.TOGGLE_FLASHLIGHT -> toggleFlashlight(context, source)
+            ButtonAction.TAKE_SCREENSHOT -> takeScreenshot(context, source)
+            ButtonAction.OPEN_CAMERA -> openCamera(context, source)
+            ButtonAction.QUICK_PHOTO -> takeQuickPhoto(context, source)
+            ButtonAction.CYCLE_RINGER_MODE -> cycleRingerMode(context, source)
+            ButtonAction.MEDIA_PLAY_PAUSE -> dispatchMediaKey(
+                context = context,
+                keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                actionTitleRes = action.titleRes,
+                source = source,
+                heavyHaptic = heavyHaptic,
+            )
+            ButtonAction.MEDIA_NEXT -> dispatchMediaKey(
+                context = context,
+                keyCode = KeyEvent.KEYCODE_MEDIA_NEXT,
+                actionTitleRes = action.titleRes,
+                source = source,
+                heavyHaptic = heavyHaptic,
+            )
+            ButtonAction.OPEN_NOTIFICATIONS -> performAccessibilityAction(
+                context = context,
+                actionTitleRes = action.titleRes,
+                source = source,
+                heavyHaptic = heavyHaptic,
+            ) { it.performOpenNotifications() }
+            ButtonAction.OPEN_QUICK_SETTINGS -> performAccessibilityAction(
+                context = context,
+                actionTitleRes = action.titleRes,
+                source = source,
+                heavyHaptic = heavyHaptic,
+            ) { it.performOpenQuickSettings() }
+            ButtonAction.GO_HOME -> performAccessibilityAction(
+                context = context,
+                actionTitleRes = action.titleRes,
+                source = source,
+                heavyHaptic = heavyHaptic,
+            ) { it.performGoHome() }
+            ButtonAction.OPEN_RECENTS -> performAccessibilityAction(
+                context = context,
+                actionTitleRes = action.titleRes,
+                source = source,
+                heavyHaptic = heavyHaptic,
+            ) { it.performOpenRecents() }
+        }
     }
 
     @Suppress("DEPRECATION")
-    fun wakeScreen(context: Context, source: String = "Tasto assistente"): Boolean {
+    fun wakeScreen(
+        context: Context,
+        source: String,
+        recordLog: Boolean = true,
+    ): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
+        val localized = AppLanguageManager.localizedContext(context)
         return try {
             val wakeLock = pm.newWakeLock(
                 PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
@@ -276,23 +313,37 @@ object PowerActionController {
                 }
             }, 600L)
             onScreenTurnedOn()
-            PowerSettingsRepository.getInstance(context).recordAction("Schermo acceso · $source")
-            vibrateFeedback(context, heavy = false)
+            if (recordLog) {
+                PowerSettingsRepository.getInstance(context)
+                    .recordAction(localized.getString(R.string.log_screen_on, source))
+                vibrateConfirmation(context, heavy = false)
+            }
             true
         } catch (_: Exception) {
             false
         }
     }
 
-    fun lockScreen(context: Context, source: String = "Tasto assistente"): PowerActionResult {
+    private fun toggleScreen(context: Context, source: String): PowerActionResult {
+        if (shouldWakeInsteadOfLock(context)) {
+            return if (wakeScreen(context, source)) {
+                PowerActionResult.Success
+            } else {
+                PowerActionResult.Failed
+            }
+        }
+        return lockScreen(context, source)
+    }
+
+    private fun lockScreen(context: Context, source: String): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
         val service = PowerKeyAccessibilityService.instance
         if (service != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val locked = service.performLockScreen()
-            if (locked) {
+            if (service.performLockScreen()) {
                 lastLockActionElapsedMs = SystemClock.elapsedRealtime()
                 PowerSettingsRepository.getInstance(context)
-                    .recordAction("Schermo spento · $source")
-                vibrateFeedback(context, heavy = false)
+                    .recordAction(localized.getString(R.string.log_screen_off, source))
+                vibrateConfirmation(context, heavy = false)
                 return PowerActionResult.Success
             }
         }
@@ -304,8 +355,8 @@ object PowerActionController {
                 dpm.lockNow()
                 lastLockActionElapsedMs = SystemClock.elapsedRealtime()
                 PowerSettingsRepository.getInstance(context)
-                    .recordAction("Schermo spento · $source")
-                vibrateFeedback(context, heavy = false)
+                    .recordAction(localized.getString(R.string.log_screen_off, source))
+                vibrateConfirmation(context, heavy = false)
                 PowerActionResult.Success
             } catch (_: SecurityException) {
                 PowerActionResult.Failed
@@ -319,137 +370,231 @@ object PowerActionController {
         }
     }
 
-    fun openPowerMenu(context: Context, source: String = "Pressione prolungata"): PowerActionResult {
-        cancelPendingSinglePress()
-        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        if (pm != null && !pm.isInteractive) {
-            wakeScreen(context, source)
-        }
+    private fun openPowerMenu(context: Context, source: String): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
         val service = PowerKeyAccessibilityService.instance
             ?: return PowerActionResult.AccessibilityRequired
-        val opened = service.performPowerDialog()
-        return if (opened) {
+        return if (service.performPowerDialog()) {
             PowerSettingsRepository.getInstance(context)
-                .recordAction("Menu spegnimento / riavvio · $source")
-            vibrateFeedback(context, heavy = true)
+                .recordAction(localized.getString(R.string.log_power_menu, source))
+            vibrateConfirmation(context, heavy = true)
             PowerActionResult.Success
         } else {
             PowerActionResult.Failed
         }
     }
 
-    fun handleShortPress(context: Context, source: String): PowerActionResult {
-        if (shouldWakeInsteadOfLock(context)) {
-            cancelPendingSinglePress()
-            return if (wakeScreen(context, source)) {
-                PowerActionResult.Success
-            } else {
-                PowerActionResult.Failed
-            }
-        }
+    private fun toggleFlashlight(context: Context, source: String): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
+        val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+            ?: return PowerActionResult.Unsupported
+        val cameraId = torchCameraId ?: findFlashCameraId(cameraManager)
+            ?: return PowerActionResult.Unsupported
+        torchCameraId = cameraId
 
-        val settings = PowerSettingsRepository.getInstance(context).currentSettings
-        if (settings.doubleTapPowerMenuFallback) {
-            val existing = pendingSinglePressRunnable
-            if (existing != null) {
-                cancelPendingSinglePress()
-                return openPowerMenu(context, "Doppio clic tasto fisico")
-            }
-            val appCtx = context.applicationContext
-            val runnable = Runnable {
-                pendingSinglePressRunnable = null
-                lockScreen(appCtx, source)
-            }
-            pendingSinglePressRunnable = runnable
-            mainHandler.postDelayed(runnable, settings.doubleTapWindowMs)
-            return PowerActionResult.Success
+        val targetState = !isTorchEnabled
+        return try {
+            cameraManager.setTorchMode(cameraId, targetState)
+            isTorchEnabled = targetState
+            val logRes = if (targetState) R.string.log_flashlight_on else R.string.log_flashlight_off
+            PowerSettingsRepository.getInstance(context)
+                .recordAction(localized.getString(logRes, source))
+            vibrateConfirmation(context, heavy = false)
+            PowerActionResult.Success
+        } catch (_: Exception) {
+            PowerActionResult.Failed
         }
-
-        return lockScreen(context, source)
     }
 
-    fun handleLongPress(context: Context, source: String): PowerActionResult {
-        cancelPendingSinglePress()
-        return openPowerMenu(context, source)
-    }
-
-    fun handleAssistInvocation(
-        context: Context,
-        source: String,
-        isLongPressHint: Boolean = false,
-        diagnosticDetail: String = source,
-    ): Boolean {
-        _diagnostics.update { it.copy(lastAssistEventInfo = diagnosticDetail) }
-
-        val now = SystemClock.elapsedRealtime()
-        val recentObservedKey = lastObservedHardwareKey?.takeIf {
-            now - it.elapsedMs < AUTO_CORRELATE_WINDOW_MS
+    private fun takeScreenshot(context: Context, source: String): PowerActionResult {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return PowerActionResult.Unsupported
         }
-
-        // If user is currently calibrating the physical key, don't lock the screen!
-        if (_isListeningForKey.value) {
-            if (recentObservedKey != null) {
-                completeKeyCapture(context, recentObservedKey.keyCode, recentObservedKey.scanCode)
-            } else {
-                cancelKeyCapture()
-                _systemInterceptNotice.value =
-                    "Il tasto assistente è gestito dal firmware: usa 1 clic (schermo) e 2 clic rapidi (menu spegnimento)."
-            }
-            return false
-        }
-
-        // Auto-learn an unmatched hardware key if it fired right before the assistant launched
-        if (recentObservedKey != null) {
-            val repo = PowerSettingsRepository.getInstance(context)
-            if (!repo.currentSettings.hasCustomKey) {
-                val label = formatKeyLabel(recentObservedKey.keyCode, recentObservedKey.scanCode)
-                repo.setCustomKey(
-                    keyCode = recentObservedKey.keyCode,
-                    scanCode = recentObservedKey.scanCode,
-                    label = label,
+        val localized = AppLanguageManager.localizedContext(context)
+        val service = PowerKeyAccessibilityService.instance
+            ?: return PowerActionResult.AccessibilityRequired
+        return if (service.performScreenshot()) {
+            PowerSettingsRepository.getInstance(context)
+                .recordAction(
+                    localized.getString(
+                        R.string.log_generic_action,
+                        localized.getString(R.string.action_screenshot_title),
+                        source,
+                    )
                 )
+            vibrateConfirmation(context, heavy = false)
+            PowerActionResult.Success
+        } else {
+            PowerActionResult.Failed
+        }
+    }
+
+    private fun openCamera(context: Context, source: String): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
+        val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val isLocked = km?.isKeyguardLocked == true
+        val primaryAction = if (isLocked) {
+            MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE
+        } else {
+            MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA
+        }
+        val intents = listOf(
+            Intent(primaryAction),
+            Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
+            Intent(MediaStore.ACTION_IMAGE_CAPTURE),
+        )
+        for (candidate in intents) {
+            candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            if (candidate.resolveActivity(context.packageManager) != null) {
+                val launched = runCatching { context.startActivity(candidate) }.isSuccess
+                if (launched) {
+                    PowerSettingsRepository.getInstance(context)
+                        .recordAction(
+                            localized.getString(
+                                R.string.log_generic_action,
+                                localized.getString(R.string.action_open_camera_title),
+                                source,
+                            )
+                        )
+                    vibrateConfirmation(context, heavy = false)
+                    return PowerActionResult.Success
+                }
             }
         }
+        return PowerActionResult.Failed
+    }
 
-        if (now - lastKeyEventHandledElapsedMs < KEY_EVENT_DEBOUNCE_MS) {
-            return false
+    private fun takeQuickPhoto(context: Context, source: String): PowerActionResult {
+        if (!hasCameraPermission(context)) {
+            return PowerActionResult.CameraPermissionRequired
         }
-        if (now - lastLockActionElapsedMs < POST_LOCK_BOUNCE_MS) {
-            return false
+        val localized = AppLanguageManager.localizedContext(context)
+        val intent = Intent(context, QuickPhotoActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
         }
+        return runCatching {
+            context.startActivity(intent)
+            PowerSettingsRepository.getInstance(context)
+                .recordAction(
+                    localized.getString(
+                        R.string.log_generic_action,
+                        localized.getString(R.string.action_quick_photo_title),
+                        source,
+                    )
+                )
+            PowerActionResult.Success
+        }.getOrDefault(PowerActionResult.Failed)
+    }
 
-        if (shouldWakeInsteadOfLock(context)) {
-            cancelPendingSinglePress()
-            wakeScreen(context, source)
-            return true
-        }
+    private fun cycleRingerMode(context: Context, source: String): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            ?: return PowerActionResult.Failed
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        val canUseSilent = nm?.isNotificationPolicyAccessGranted == true
 
-        if (isLongPressHint) {
-            cancelPendingSinglePress()
-            openPowerMenu(context, source)
-            return false
-        }
-
-        val settings = PowerSettingsRepository.getInstance(context).currentSettings
-        if (settings.doubleTapPowerMenuFallback) {
-            val existing = pendingSinglePressRunnable
-            if (existing != null) {
-                cancelPendingSinglePress()
-                openPowerMenu(context, "Doppio clic assistente")
-                return false
+        val nextMode = when (audioManager.ringerMode) {
+            AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
+            AudioManager.RINGER_MODE_VIBRATE -> if (canUseSilent) {
+                AudioManager.RINGER_MODE_SILENT
+            } else {
+                AudioManager.RINGER_MODE_NORMAL
             }
-            val appCtx = context.applicationContext
-            val runnable = Runnable {
-                pendingSinglePressRunnable = null
-                lockScreen(appCtx, source)
-            }
-            pendingSinglePressRunnable = runnable
-            mainHandler.postDelayed(runnable, settings.doubleTapWindowMs)
-            return false
+            else -> AudioManager.RINGER_MODE_NORMAL
         }
 
-        lockScreen(context, source)
-        return false
+        return try {
+            audioManager.ringerMode = nextMode
+            val modeLabelRes = when (nextMode) {
+                AudioManager.RINGER_MODE_NORMAL -> R.string.ringer_mode_normal
+                AudioManager.RINGER_MODE_VIBRATE -> R.string.ringer_mode_vibrate
+                else -> R.string.ringer_mode_silent
+            }
+            PowerSettingsRepository.getInstance(context)
+                .recordAction(
+                    localized.getString(
+                        R.string.log_generic_action,
+                        localized.getString(modeLabelRes),
+                        source,
+                    )
+                )
+            vibrateConfirmation(context, heavy = false)
+            PowerActionResult.Success
+        } catch (_: SecurityException) {
+            // Fallback cleanly between Normal and Vibrate if DND blocks Silent
+            runCatching {
+                audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
+                PowerActionResult.Success
+            }.getOrDefault(PowerActionResult.Failed)
+        }
+    }
+
+    private fun dispatchMediaKey(
+        context: Context,
+        keyCode: Int,
+        actionTitleRes: Int,
+        source: String,
+        heavyHaptic: Boolean,
+    ): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            ?: return PowerActionResult.Failed
+        val now = SystemClock.uptimeMillis()
+        return runCatching {
+            audioManager.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+            audioManager.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
+            PowerSettingsRepository.getInstance(context)
+                .recordAction(
+                    localized.getString(
+                        R.string.log_generic_action,
+                        localized.getString(actionTitleRes),
+                        source,
+                    )
+                )
+            vibrateConfirmation(context, heavy = heavyHaptic)
+            PowerActionResult.Success
+        }.getOrDefault(PowerActionResult.Failed)
+    }
+
+    private fun performAccessibilityAction(
+        context: Context,
+        actionTitleRes: Int,
+        source: String,
+        heavyHaptic: Boolean,
+        perform: (PowerKeyAccessibilityService) -> Boolean,
+    ): PowerActionResult {
+        val localized = AppLanguageManager.localizedContext(context)
+        val service = PowerKeyAccessibilityService.instance
+            ?: return PowerActionResult.AccessibilityRequired
+        return if (perform(service)) {
+            PowerSettingsRepository.getInstance(context)
+                .recordAction(
+                    localized.getString(
+                        R.string.log_generic_action,
+                        localized.getString(actionTitleRes),
+                        source,
+                    )
+                )
+            vibrateConfirmation(context, heavy = heavyHaptic)
+            PowerActionResult.Success
+        } else {
+            PowerActionResult.Failed
+        }
+    }
+
+    private fun findFlashCameraId(cameraManager: CameraManager): String? {
+        return runCatching {
+            cameraManager.cameraIdList.firstOrNull { id ->
+                val chars = cameraManager.getCameraCharacteristics(id)
+                val hasFlash = chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                val isBack = chars.get(CameraCharacteristics.LENS_FACING) ==
+                    CameraCharacteristics.LENS_FACING_BACK
+                hasFlash && isBack
+            } ?: cameraManager.cameraIdList.firstOrNull { id ->
+                cameraManager.getCameraCharacteristics(id)
+                    .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        }.getOrNull()
     }
 
     private fun cancelPendingSinglePress() {
@@ -457,7 +602,7 @@ object PowerActionController {
         pendingSinglePressRunnable = null
     }
 
-    private fun vibrateFeedback(context: Context, heavy: Boolean) {
+    fun vibrateConfirmation(context: Context, heavy: Boolean) {
         val repo = PowerSettingsRepository.getInstance(context)
         if (!repo.currentSettings.hapticFeedbackEnabled) return
 

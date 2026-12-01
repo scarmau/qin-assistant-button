@@ -1,10 +1,9 @@
 package com.example
 
 import android.content.Context
-import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.ButtonAction
 import com.example.data.PowerSettings
-import com.example.service.PowerActionController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,16 +23,23 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `formatKeyLabel formats assistant keycode and scancode`() {
-        val label = PowerActionController.formatKeyLabel(KeyEvent.KEYCODE_ASSIST, 217)
-        assertTrue(label.contains("ASSIST"))
-        assertTrue(label.contains("217"))
+    fun `button action resolves by id with fallback`() {
+        assertEquals(
+            ButtonAction.TOGGLE_FLASHLIGHT,
+            ButtonAction.fromId("toggle_flashlight", ButtonAction.NONE),
+        )
+        assertEquals(
+            ButtonAction.POWER_MENU,
+            ButtonAction.fromId("unknown_id", ButtonAction.POWER_MENU),
+        )
     }
 
     @Test
-    fun `default power settings enable double tap with 320ms window`() {
+    fun `default power settings configure single and double press with 320ms window`() {
         val defaults = PowerSettings()
-        assertTrue(defaults.doubleTapPowerMenuFallback)
+        assertEquals(ButtonAction.TOGGLE_SCREEN, defaults.singlePressAction)
+        assertEquals(ButtonAction.POWER_MENU, defaults.doublePressAction)
+        assertTrue(defaults.isDoublePressEnabled)
         assertEquals(320L, defaults.doubleTapWindowMs)
     }
 }

@@ -1,97 +1,156 @@
 <resources>
     <string name="app_name">Qin Power</string>
-    <string name="app_subtitle">Controllo tasto assistente · Qin F25</string>
+    <string name="app_subtitle">Assistant key control · Qin</string>
 
     <!-- System service labels & descriptions -->
-    <string name="accessibility_service_label">Qin Power (Tasto Assistente)</string>
-    <string name="accessibility_service_description">Permette a Qin Power di spegnere lo schermo, aprire il menu di spegnimento e riavvio e gestire eventuali tasti fisici aggiuntivi. Non legge né raccoglie alcun contenuto dello schermo.</string>
-    <string name="device_admin_label">Qin Power (Blocco schermo)</string>
-    <string name="device_admin_description">Consente di spegnere lo schermo sui dispositivi con Android precedente ad Android 9.</string>
+    <string name="accessibility_service_label">Qin Power (Assistant Key)</string>
+    <string name="accessibility_service_description">Allows Qin Power to turn off the screen, open the power and restart menu, take screenshots, and run system shortcuts. It never reads or collects screen content.</string>
+    <string name="device_admin_label">Qin Power (Screen Lock)</string>
+    <string name="device_admin_description">Allows turning off the screen on Android versions earlier than Android 9.</string>
+
+    <!-- Overflow menu & language picker -->
+    <string name="menu_language">Language</string>
+    <string name="menu_refresh_status">Refresh status</string>
+    <string name="language_dialog_title">App language</string>
+    <string name="language_dialog_close">Close</string>
+    <string name="language_system_default_title">System Default</string>
+    <string name="language_system_default_subtitle">Follow device language</string>
+    <string name="language_region_default">DEFAULT</string>
+    <string name="language_region_europe">EUROPE</string>
+    <string name="language_region_asia">ASIA</string>
+    <string name="language_region_middle_east">MIDDLE EAST</string>
 
     <!-- Status header -->
-    <string name="status_ready">PRONTO</string>
-    <string name="status_setup_needed">CONFIGURA</string>
-    <string name="status_ready_desc">Tasto assistente configurato e operativo</string>
-    <string name="status_setup_desc">Completa i passaggi qui sotto per attivare il tasto</string>
+    <string name="status_ready">READY</string>
+    <string name="status_setup_needed">SETUP</string>
 
-    <!-- Mapping schematic -->
-    <string name="mapping_section_title">FUNZIONI DEL TASTO ASSISTENTE</string>
-    <string name="mapping_short_title">Pressione singola</string>
-    <string name="mapping_short_desc">Accende o spegne lo schermo</string>
-    <string name="mapping_double_title">Doppio clic rapido</string>
-    <string name="mapping_double_desc">Apre il menu spegnimento / riavvio</string>
-    <string name="mapping_long_title">Pressione prolungata</string>
-    <string name="mapping_long_desc">Apre il menu spegnimento / riavvio</string>
-    <string name="mapping_alt_key_badge">Tasto alternativo: %1$s · %2$d ms</string>
+    <!-- Mapping schematic & intro instructions -->
+    <string name="mapping_section_title">ASSISTANT KEY FUNCTIONS</string>
+    <string name="mapping_intro_hint">Assign any action to a single press (1×) or quick double press (2×) on your Qin assistant key. Tap a card below to customize it.</string>
+    <string name="mapping_single_mode_label">Single press</string>
+    <string name="mapping_double_mode_label">Double press</string>
+    <string name="mapping_tap_to_change">Change</string>
+    <string name="mapping_double_disabled_badge">OFF</string>
+
+    <!-- Action picker dialog -->
+    <string name="action_picker_single_title">Single press action</string>
+    <string name="action_picker_double_title">Double press action</string>
+    <string name="action_picker_close">Close</string>
+    <string name="badge_requires_accessibility">Accessibility</string>
+    <string name="badge_requires_camera">Camera</string>
+
+    <!-- Action categories -->
+    <string name="category_power">POWER &amp; SCREEN</string>
+    <string name="category_utility">UTILITIES &amp; CAMERA</string>
+    <string name="category_media">AUDIO &amp; MEDIA</string>
+    <string name="category_system">SYSTEM SHORTCUTS</string>
+
+    <!-- Actions: Power & Screen -->
+    <string name="action_toggle_screen_title">Screen on / off</string>
+    <string name="action_toggle_screen_desc">Wakes the display when off, or locks it when awake</string>
+    <string name="action_power_menu_title">Power / restart menu</string>
+    <string name="action_power_menu_desc">Opens the native Android shutdown and reboot menu</string>
+    <string name="action_none_title">None (disabled)</string>
+    <string name="action_none_desc">Do nothing on this press</string>
+
+    <!-- Actions: Utilities & Camera -->
+    <string name="action_flashlight_title">Flashlight</string>
+    <string name="action_flashlight_desc">Turns the rear LED torch on or off (works with screen off)</string>
+    <string name="action_screenshot_title">Screenshot</string>
+    <string name="action_screenshot_desc">Captures the current screen and saves it to Gallery</string>
+    <string name="action_open_camera_title">Open camera</string>
+    <string name="action_open_camera_desc">Launches the camera app immediately</string>
+    <string name="action_quick_photo_title">Quick photo</string>
+    <string name="action_quick_photo_desc">Instantly snaps a photo and saves it to Pictures/QinPower</string>
+
+    <!-- Actions: Audio & Media -->
+    <string name="action_ringer_title">Ringer mode</string>
+    <string name="action_ringer_desc">Cycles between Sound, Vibrate, and Silent</string>
+    <string name="action_media_play_pause_title">Play / pause</string>
+    <string name="action_media_play_pause_desc">Toggles playback in the active music or podcast app</string>
+    <string name="action_media_next_title">Next track</string>
+    <string name="action_media_next_desc">Skips to the next song or audio track</string>
+
+    <!-- Actions: System Shortcuts -->
+    <string name="action_notifications_title">Notifications</string>
+    <string name="action_notifications_desc">Pulls down the notification shade</string>
+    <string name="action_quick_settings_title">Quick Settings</string>
+    <string name="action_quick_settings_desc">Opens Wi-Fi, Bluetooth, and brightness toggles</string>
+    <string name="action_home_title">Home screen</string>
+    <string name="action_home_desc">Returns directly to the launcher home screen</string>
+    <string name="action_recents_title">Recent apps</string>
+    <string name="action_recents_desc">Opens the app switcher overview</string>
 
     <!-- Setup steps -->
-    <string name="setup_section_title">CONFIGURAZIONE INIZIALE</string>
-    <string name="step_assistant_title">1. App assistente predefinita</string>
-    <string name="step_assistant_desc">Seleziona Qin Power come app assistente digitale per intercettare il tasto dedicato del Qin F25.</string>
-    <string name="step_assistant_active">Selezionata come assistente</string>
-    <string name="step_assistant_inactive">Non ancora selezionata</string>
-    <string name="step_assistant_button">Imposta assistente</string>
-    <string name="step_assistant_button_change">Apri impostazioni</string>
+    <string name="setup_section_title">INITIAL SETUP</string>
+    <string name="step_assistant_title">1. Default assistant app</string>
+    <string name="step_assistant_desc">Select Qin Power as your digital assistant app so single and double presses on your Qin assistant key are routed here.</string>
+    <string name="step_assistant_active">Selected as assistant</string>
+    <string name="step_assistant_inactive">Not selected yet</string>
+    <string name="step_assistant_button">Set assistant</string>
+    <string name="step_assistant_button_change">Open settings</string>
 
-    <string name="step_accessibility_title">2. Servizio di accessibilità</string>
-    <string name="step_accessibility_desc">Necessario per spegnere lo schermo e aprire il menu nativo di spegnimento e riavvio.</string>
-    <string name="step_accessibility_active">Servizio attivo</string>
-    <string name="step_accessibility_inactive">Servizio disattivato</string>
-    <string name="step_accessibility_button">Attiva accessibilità</string>
-    <string name="step_accessibility_button_manage">Gestisci</string>
+    <string name="step_accessibility_title">2. Accessibility service</string>
+    <string name="step_accessibility_desc">Required for screen lock, power menu, screenshots, and system navigation shortcuts.</string>
+    <string name="step_accessibility_active">Service enabled</string>
+    <string name="step_accessibility_inactive">Service disabled</string>
+    <string name="step_accessibility_button">Enable accessibility</string>
+    <string name="step_accessibility_button_manage">Manage</string>
 
-    <string name="step_admin_title">Amministratore dispositivo (Android &lt; 9)</string>
-    <string name="step_admin_desc">Richiesto solo su versioni Android precedenti alla 9 per spegnere lo schermo.</string>
-    <string name="step_admin_active">Attivo</string>
-    <string name="step_admin_inactive">Non attivo</string>
-    <string name="step_admin_button">Attiva blocco</string>
+    <string name="step_admin_title">Device administrator (Android &lt; 9)</string>
+    <string name="step_admin_desc">Only required on Android versions older than Android 9 to lock the screen.</string>
+    <string name="step_admin_active">Active</string>
+    <string name="step_admin_inactive">Inactive</string>
+    <string name="step_admin_button">Enable lock</string>
 
-    <!-- Quick test actions -->
-    <string name="test_section_title">TEST RAPIDO</string>
-    <string name="test_lock_button">Spegni schermo</string>
-    <string name="test_power_menu_button">Menu spegnimento</string>
-    <string name="test_accessibility_required_msg">Attiva prima il servizio di accessibilità Qin Power nelle impostazioni.</string>
-    <string name="test_power_menu_failed_msg">Impossibile aprire il menu di spegnimento su questo dispositivo.</string>
-    <string name="test_lock_failed_msg">Impossibile spegnere lo schermo: verifica il servizio di accessibilità.</string>
+    <!-- Quick test actions & feedback -->
+    <string name="test_section_title">QUICK TEST</string>
+    <string name="test_single_prefix">1× %1$s</string>
+    <string name="test_double_prefix">2× %1$s</string>
+    <string name="test_accessibility_required_msg">Enable the Qin Power accessibility service in settings first.</string>
+    <string name="test_action_failed_msg">Unable to run this action on this device.</string>
+    <string name="test_action_unsupported_msg">This action is not supported on this device.</string>
+    <string name="test_action_none_msg">No action assigned to this trigger.</string>
+    <string name="camera_permission_required">Camera permission is required to take a quick photo.</string>
+    <string name="camera_permission_granted">Camera permission granted. Quick photo is ready.</string>
+    <string name="camera_permission_denied">Camera permission denied. Grant it to use Quick photo.</string>
+    <string name="quick_photo_capturing">Taking photo…</string>
+    <string name="quick_photo_saved">Photo saved to Gallery</string>
+    <string name="quick_photo_failed">Unable to take photo</string>
 
-    <!-- Hardware key detection & tuning -->
-    <string name="tuning_section_title">CALIBRAZIONE QIN F25</string>
-    <string name="double_tap_fallback_title">Doppio clic → Menu spegnimento</string>
-    <string name="double_tap_fallback_desc">2 clic rapidi sul tasto assistente aprono il menu spegnimento e riavvio</string>
-    <string name="double_tap_window_title">Finestra doppio clic</string>
-    <string name="double_tap_window_desc">Valori bassi: blocco schermo più istantaneo · Valori alti: doppio clic più comodo</string>
+    <!-- Calibration -->
+    <string name="tuning_section_title">QIN CALIBRATION</string>
+    <string name="double_tap_window_title">Double-press window</string>
+    <string name="double_tap_window_desc">Default: %1$d ms · Lower values: faster single press · Higher values: easier double press</string>
+    <string name="double_tap_disabled_hint">Double press is disabled: single press runs immediately with zero delay.</string>
     <string name="duration_ms_value">%1$d ms</string>
 
-    <string name="haptic_title">Feedback aptico</string>
-    <string name="haptic_desc">Leggera vibrazione alla conferma del blocco o del menu spegnimento</string>
+    <string name="haptic_title">Haptic feedback</string>
+    <string name="haptic_desc">Subtle vibration when an assistant key action runs</string>
 
-    <string name="alt_key_section_title">PRESSIONE PROLUNGATA (OPZIONALE)</string>
-    <string name="alt_key_note">Il firmware stock del Qin F25 non espone la durata del tasto assistente. Puoi associare qui un altro tasto fisico (o il tasto assistente se rimappato via root .kl).</string>
-    <string name="key_detect_title">Tasto fisico per pressione prolungata</string>
-    <string name="key_detect_default">Nessun tasto alternativo impostato</string>
-    <string name="key_detect_listening">Premi ora un tasto fisico del Qin F25…</string>
-    <string name="key_detect_button">Rileva tasto alternativo</string>
-    <string name="key_detect_cancel">Annulla</string>
-    <string name="key_detect_reset">Ripristina</string>
-    <string name="key_detect_need_accessibility">Attiva il servizio di accessibilità per rilevare un tasto fisico.</string>
-    <string name="key_detect_success">Tasto memorizzato: %1$s</string>
-
-    <string name="long_press_duration_title">Durata pressione prolungata</string>
-
-    <!-- Telemetry & diagnostics -->
-    <string name="telemetry_section_title">ULTIMA ATTIVITÀ E DIAGNOSTICA</string>
-    <string name="telemetry_empty">Nessun comando eseguito finora. Premi il tasto assistente per provare.</string>
-    <string name="telemetry_physical_key_label">Tasto fisico:</string>
-    <string name="telemetry_assist_event_label">Trigger assistente:</string>
+    <!-- Telemetry & runtime action logs -->
+    <string name="telemetry_section_title">RECENT ACTIVITY &amp; DIAGNOSTICS</string>
+    <string name="telemetry_empty">No commands executed yet. Press the assistant key to test.</string>
+    <string name="telemetry_assist_event_label">Assistant trigger:</string>
     <string name="telemetry_none">—</string>
 
+    <string name="log_screen_on">Screen turned on · %1$s</string>
+    <string name="log_screen_off">Screen turned off · %1$s</string>
+    <string name="log_power_menu">Power / restart menu · %1$s</string>
+    <string name="log_flashlight_on">Flashlight on · %1$s</string>
+    <string name="log_flashlight_off">Flashlight off · %1$s</string>
+    <string name="log_generic_action">%1$s · %2$s</string>
+    <string name="ringer_mode_normal">Ringer: Sound</string>
+    <string name="ringer_mode_vibrate">Ringer: Vibrate</string>
+    <string name="ringer_mode_silent">Ringer: Silent</string>
+    <string name="source_single_press">Single press</string>
+    <string name="source_double_press">Double press</string>
+    <string name="source_manual_test">Manual test</string>
+
     <!-- Accessibility / content descriptions -->
-    <string name="cd_power_emblem">Icona controllo alimentazione Qin Power</string>
-    <string name="cd_short_press_icon">Icona pressione singola accensione schermo</string>
-    <string name="cd_long_press_icon">Icona menu spegnimento e riavvio</string>
-    <string name="cd_step_status">Stato passaggio configurazione</string>
-    <string name="cd_refresh_status">Aggiorna stato permessi</string>
-    <string name="cd_key_detect_icon">Icona rilevamento tasto fisico</string>
-    <string name="cd_lock_screen">Spegni schermo</string>
-    <string name="cd_power_menu">Apri menu spegnimento e riavvio</string>
+    <string name="cd_power_emblem">Qin Power control icon</string>
+    <string name="cd_single_press_icon">Single press action icon</string>
+    <string name="cd_double_press_icon">Double press action icon</string>
+    <string name="cd_step_status">Setup step status</string>
+    <string name="cd_more_options">More options</string>
 </resources>

@@ -1,6 +1,6 @@
 {
   "name": "Qin Power",
-  "description": "Rimappa il tasto assistente del Qin F25 per accendere o spegnere lo schermo e aprire il menu di spegnimento e riavvio.",
+  "description": "Rimappa il tasto assistente dei telefoni Qin con azioni personalizzabili su pressione singola e doppia pressione rapida.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

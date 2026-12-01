@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Qin Power</string>
+    <string name="app_subtitle">Control de tecla asistente · Qin</string>
+
+    <!-- System service labels & descriptions -->
+    <string name="accessibility_service_label">Qin Power (Tecla Asistente)</string>
+    <string name="accessibility_service_description">Permite a Qin Power apagar la pantalla, abrir el menú de apagado y reinicio, hacer capturas de pantalla y usar accesos rápidos del sistema. Nunca lee ni recopila contenido de la pantalla.</string>
+    <string name="device_admin_label">Qin Power (Bloqueo de Pantalla)</string>
+    <string name="device_admin_description">Permite apagar la pantalla en versiones de Android anteriores a Android 9.</string>
+
+    <!-- Overflow menu & language picker -->
+    <string name="menu_language">Idioma</string>
+    <string name="menu_refresh_status">Actualizar estado</string>
+    <string name="language_dialog_title">Idioma de la app</string>
+    <string name="language_dialog_close">Cerrar</string>
+    <string name="language_system_default_title">Predeterminado del sistema</string>
+    <string name="language_system_default_subtitle">Seguir el idioma del dispositivo</string>
+    <string name="language_region_default">PREDETERMINADO</string>
+    <string name="language_region_europe">EUROPA</string>
+    <string name="language_region_asia">ASIA</string>
+    <string name="language_region_middle_east">ORIENTE MEDIO</string>
+
+    <!-- Status header -->
+    <string name="status_ready">LISTO</string>
+    <string name="status_setup_needed">CONFIG.</string>
+
+    <!-- Mapping schematic & intro instructions -->
+    <string name="mapping_section_title">FUNCIONES DE LA TECLA ASISTENTE</string>
+    <string name="mapping_intro_hint">Personaliza qué hace la tecla asistente de tu Qin con una pulsación simple (1×) o doble pulsación rápida (2×). Toca una tarjeta abajo para elegir la acción.</string>
+    <string name="mapping_single_mode_label">Pulsación simple</string>
+    <string name="mapping_double_mode_label">Doble pulsación</string>
+    <string name="mapping_tap_to_change">Cambiar</string>
+    <string name="mapping_double_disabled_badge">OFF</string>
+
+    <!-- Action picker dialog -->
+    <string name="action_picker_single_title">Acción de pulsación simple</string>
+    <string name="action_picker_double_title">Acción de doble pulsación</string>
+    <string name="action_picker_close">Cerrar</string>
+    <string name="badge_requires_accessibility">Accesibilidad</string>
+    <string name="badge_requires_camera">Cámara</string>
+
+    <!-- Action categories -->
+    <string name="category_power">ENCENDIDO Y PANTALLA</string>
+    <string name="category_utility">UTILIDADES Y CÁMARA</string>
+    <string name="category_media">AUDIO Y MULTIMEDIA</string>
+    <string name="category_system">ACCESOS DEL SISTEMA</string>
+
+    <!-- Actions: Power & Screen -->
+    <string name="action_toggle_screen_title">Encender / apagar pantalla</string>
+    <string name="action_toggle_screen_desc">Enciende la pantalla si está apagada, o la bloquea si está activa</string>
+    <string name="action_power_menu_title">Menú de apagado / reinicio</string>
+    <string name="action_power_menu_desc">Abre el menú nativo de Android para apagar o reiniciar</string>
+    <string name="action_none_title">Ninguna (desactivada)</string>
+    <string name="action_none_desc">No hacer nada con esta pulsación</string>
+
+    <!-- Actions: Utilities & Camera -->
+    <string name="action_flashlight_title">Linterna</string>
+    <string name="action_flashlight_desc">Enciende o apaga el flash LED trasero (funciona con pantalla apagada)</string>
+    <string name="action_screenshot_title">Captura de pantalla</string>
+    <string name="action_screenshot_desc">Captura la pantalla actual y la guarda en la Galería</string>
+    <string name="action_open_camera_title">Abrir cámara</string>
+    <string name="action_open_camera_desc">Abre la aplicación de cámara al instante</string>
+    <string name="action_quick_photo_title">Foto rápida</string>
+    <string name="action_quick_photo_desc">Toma una foto al instante y la guarda en Pictures/QinPower</string>
+
+    <!-- Actions: Audio & Media -->
+    <string name="action_ringer_title">Modo de sonido</string>
+    <string name="action_ringer_desc">Alterna entre Sonido, Vibración y Silencio</string>
+    <string name="action_media_play_pause_title">Reproducir / Pausa</string>
+    <string name="action_media_play_pause_desc">Controla la reproducción de música o pódcasts</string>
+    <string name="action_media_next_title">Siguiente pista</string>
+    <string name="action_media_next_desc">Salta a la siguiente canción o pista de audio</string>
+
+    <!-- Actions: System Shortcuts -->
+    <string name="action_notifications_title">Notificaciones</string>
+    <string name="action_notifications_desc">Despliega el panel de notificaciones</string>
+    <string name="action_quick_settings_title">Ajustes rápidos</string>
+    <string name="action_quick_settings_desc">Abre los controles rápidos de Wi-Fi, Bluetooth y brillo</string>
+    <string name="action_home_title">Pantalla de inicio</string>
+    <string name="action_home_desc">Vuelve directamente a la pantalla principal</string>
+    <string name="action_recents_title">Apps recientes</string>
+    <string name="action_recents_desc">Abre la vista de aplicaciones recientes</string>
+
+    <!-- Setup steps -->
+    <string name="setup_section_title">CONFIGURACIÓN INICIAL</string>
+    <string name="step_assistant_title">1. App asistente predeterminada</string>
+    <string name="step_assistant_desc">Selecciona Qin Power como tu asistente digital para gestionar la pulsación simple y doble de la tecla asistente de tu Qin.</string>
+    <string name="step_assistant_active">Seleccionada como asistente</string>
+    <string name="step_assistant_inactive">Aún no seleccionada</string>
+    <string name="step_assistant_button">Configurar asistente</string>
+    <string name="step_assistant_button_change">Abrir ajustes</string>
+
+    <string name="step_accessibility_title">2. Servicio de accesibilidad</string>
+    <string name="step_accessibility_desc">Necesario para bloquear la pantalla, abrir el menú de apagado, hacer capturas y usar accesos del sistema.</string>
+    <string name="step_accessibility_active">Servicio activo</string>
+    <string name="step_accessibility_inactive">Servicio desactivado</string>
+    <string name="step_accessibility_button">Activar accesibilidad</string>
+    <string name="step_accessibility_button_manage">Gestionar</string>
+
+    <string name="step_admin_title">Administrador del dispositivo (Android &lt; 9)</string>
+    <string name="step_admin_desc">Solo se requiere en versiones anteriores a Android 9 para bloquear la pantalla.</string>
+    <string name="step_admin_active">Activo</string>
+    <string name="step_admin_inactive">Inactivo</string>
+    <string name="step_admin_button">Activar bloqueo</string>
+
+    <!-- Quick test actions & feedback -->
+    <string name="test_section_title">PRUEBA RÁPIDA</string>
+    <string name="test_single_prefix">1× %1$s</string>
+    <string name="test_double_prefix">2× %1$s</string>
+    <string name="test_accessibility_required_msg">Activa primero el servicio de accesibilidad de Qin Power en los ajustes.</string>
+    <string name="test_action_failed_msg">No se pudo ejecutar esta acción en este dispositivo.</string>
+    <string name="test_action_unsupported_msg">Esta acción no es compatible con este dispositivo.</string>
+    <string name="test_action_none_msg">No hay ninguna acción asignada a este comando.</string>
+    <string name="camera_permission_required">Se necesita el permiso de Cámara para tomar una foto rápida.</string>
+    <string name="camera_permission_granted">Permiso de Cámara concedido. Foto rápida lista.</string>
+    <string name="camera_permission_denied">Permiso de Cámara denegado. Concédelo para usar Foto rápida.</string>
+    <string name="quick_photo_capturing">Tomando foto…</string>
+    <string name="quick_photo_saved">Foto guardada en la Galería</string>
+    <string name="quick_photo_failed">No se pudo tomar la foto</string>
+
+    <!-- Calibration -->
+    <string name="tuning_section_title">CALIBRACIÓN QIN</string>
+    <string name="double_tap_window_title">Ventana de doble pulsación</string>
+    <string name="double_tap_window_desc">Predeterminado: %1$d ms · Valores bajos: pulsación simple más rápida · Valores altos: doble pulsación más fácil</string>
+    <string name="double_tap_disabled_hint">Doble pulsación desactivada: la pulsación simple se ejecuta al instante sin retraso.</string>
+    <string name="duration_ms_value">%1$d ms</string>
+
+    <string name="haptic_title">Respuesta háptica</string>
+    <string name="haptic_desc">Vibración sutil al ejecutar una acción con la tecla asistente</string>
+
+    <!-- Telemetry & runtime action logs -->
+    <string name="telemetry_section_title">ACTIVIDAD RECIENTE Y DIAGNÓSTICO</string>
+    <string name="telemetry_empty">Aún no se han ejecutado comandos. Pulsa la tecla asistente para probar.</string>
+    <string name="telemetry_assist_event_label">Disparador asistente:</string>
+    <string name="telemetry_none">—</string>
+
+    <string name="log_screen_on">Pantalla encendida · %1$s</string>
+    <string name="log_screen_off">Pantalla apagada · %1$s</string>
+    <string name="log_power_menu">Menú apagado / reinicio · %1$s</string>
+    <string name="log_flashlight_on">Linterna encendida · %1$s</string>
+    <string name="log_flashlight_off">Linterna apagada · %1$s</string>
+    <string name="log_generic_action">%1$s · %2$s</string>
+    <string name="ringer_mode_normal">Timbre: Sonido</string>
+    <string name="ringer_mode_vibrate">Timbre: Vibración</string>
+    <string name="ringer_mode_silent">Timbre: Silencio</string>
+    <string name="source_single_press">Pulsación simple</string>
+    <string name="source_double_press">Doble pulsación</string>
+    <string name="source_manual_test">Prueba manual</string>
+
+    <!-- Accessibility / content descriptions -->
+    <string name="cd_power_emblem">Icono de control Qin Power</string>
+    <string name="cd_single_press_icon">Icono de acción de pulsación simple</string>
+    <string name="cd_double_press_icon">Icono de acción de doble pulsación</string>
+    <string name="cd_step_status">Estado de configuración</string>
+    <string name="cd_more_options">Más opciones</string>
+</resources>

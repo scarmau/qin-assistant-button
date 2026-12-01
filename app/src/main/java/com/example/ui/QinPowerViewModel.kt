@@ -10,9 +10,11 @@ import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.data.AppLanguageManager
+import com.example.data.ButtonAction
 import com.example.data.PowerSettings
 import com.example.data.PowerSettingsRepository
-import com.example.service.KeyDiagnosticState
+import com.example.service.DiagnosticState
 import com.example.service.PowerActionController
 import com.example.service.PowerActionResult
 import com.example.service.PowerDeviceAdminReceiver
@@ -26,16 +28,27 @@ data class QinPowerUiState(
     val isDefaultAssistant: Boolean = false,
     val isAccessibilityEnabled: Boolean = false,
     val isDeviceAdminEnabled: Boolean = false,
+    val hasCameraPermission: Boolean = false,
     val requiresDeviceAdminFallback: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.P,
+    val selectedLanguageTag: String = AppLanguageManager.TAG_SYSTEM_DEFAULT,
     val settings: PowerSettings = PowerSettings(),
-    val diagnostics: KeyDiagnosticState = KeyDiagnosticState(),
-    val isListeningForKey: Boolean = false,
+    val diagnostics: DiagnosticState = DiagnosticState(),
     val snackbarMessage: String? = null,
 ) {
+    val needsAccessibilityForSelectedActions: Boolean
+        get() = settings.singlePressAction.requiresAccessibility ||
+            settings.doublePressAction.requiresAccessibility
+
+    val needsDeviceAdminForSelectedActions: Boolean
+        get() = requiresDeviceAdminFallback && (
+            settings.singlePressAction == ButtonAction.TOGGLE_SCREEN ||
+                settings.doublePressAction == ButtonAction.TOGGLE_SCREEN
+            )
+
     val isFullyReady: Boolean
         get() = isDefaultAssistant &&
-            isAccessibilityEnabled &&
-            (!requiresDeviceAdminFallback || isDeviceAdminEnabled)
+            (!needsAccessibilityForSelectedActions || isAccessibilityEnabled) &&
+            (!needsDeviceAdminForSelectedActions || isDeviceAdminEnabled)
 }
 
 class QinPowerViewModel(application: Application) : AndroidViewModel(application) {
@@ -55,53 +68,32 @@ class QinPowerViewModel(application: Application) : AndroidViewModel(application
         }
 
         viewModelScope.launch {
-            PowerActionController.isListeningForKey.collect { listening ->
-                _uiState.update { it.copy(isListeningForKey = listening) }
-            }
-        }
-
-        viewModelScope.launch {
             PowerActionController.diagnostics.collect { diag ->
                 _uiState.update { it.copy(diagnostics = diag) }
-            }
-        }
-
-        viewModelScope.launch {
-            PowerActionController.systemInterceptNotice.collect { notice ->
-                if (notice != null) {
-                    _uiState.update { it.copy(snackbarMessage = notice) }
-                    PowerActionController.clearSystemInterceptNotice()
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            PowerActionController.lastCapturedKey.collect { captured ->
-                if (captured != null) {
-                    val message = getApplication<Application>().getString(
-                        R.string.key_detect_success,
-                        captured.label,
-                    )
-                    _uiState.update { it.copy(snackbarMessage = message) }
-                    PowerActionController.clearLastCapturedKeyNotice()
-                }
             }
         }
     }
 
     fun refreshSystemStatus() {
         val context = getApplication<Application>()
+        PowerActionController.ensureTorchCallbackRegistered(context)
         _uiState.update {
             it.copy(
                 isDefaultAssistant = PowerActionController.isDefaultAssistant(context),
                 isAccessibilityEnabled = PowerActionController.isAccessibilityEnabled(context),
                 isDeviceAdminEnabled = PowerActionController.isDeviceAdminEnabled(context),
+                hasCameraPermission = PowerActionController.hasCameraPermission(context),
+                selectedLanguageTag = AppLanguageManager.getSelectedLanguageTag(context),
             )
         }
     }
 
-    fun setLongPressMs(durationMs: Long) {
-        repository.setLongPressMs(durationMs)
+    fun setSinglePressAction(action: ButtonAction) {
+        repository.setSinglePressAction(action)
+    }
+
+    fun setDoublePressAction(action: ButtonAction) {
+        repository.setDoublePressAction(action)
     }
 
     fun setDoubleTapWindowMs(durationMs: Long) {
@@ -112,66 +104,74 @@ class QinPowerViewModel(application: Application) : AndroidViewModel(application
         repository.setHapticFeedbackEnabled(enabled)
     }
 
-    fun setDoubleTapFallbackEnabled(enabled: Boolean) {
-        repository.setDoubleTapPowerMenuFallback(enabled)
+    fun onCameraPermissionResult(granted: Boolean) {
+        val context = getApplication<Application>()
+        val localized = AppLanguageManager.localizedContext(context)
+        _uiState.update {
+            it.copy(
+                hasCameraPermission = granted,
+                snackbarMessage = localized.getString(
+                    if (granted) R.string.camera_permission_granted else R.string.camera_permission_denied
+                ),
+            )
+        }
     }
 
-    fun toggleKeyCapture() {
-        if (_uiState.value.isListeningForKey) {
-            PowerActionController.cancelKeyCapture()
-            return
-        }
+    fun testSinglePressAction() {
+        testAction(_uiState.value.settings.singlePressAction, heavyHaptic = false)
+    }
+
+    fun testDoublePressAction() {
+        testAction(_uiState.value.settings.doublePressAction, heavyHaptic = true)
+    }
+
+    private fun testAction(action: ButtonAction, heavyHaptic: Boolean) {
         val context = getApplication<Application>()
-        if (!PowerActionController.isAccessibilityEnabled(context)) {
+        val localized = AppLanguageManager.localizedContext(context)
+        if (action == ButtonAction.NONE) {
             _uiState.update {
-                it.copy(snackbarMessage = context.getString(R.string.key_detect_need_accessibility))
+                it.copy(snackbarMessage = localized.getString(R.string.test_action_none_msg))
             }
             return
         }
-        PowerActionController.startKeyCapture()
-    }
 
-    fun resetCustomKey() {
-        PowerActionController.cancelKeyCapture()
-        repository.clearCustomKey()
-    }
-
-    fun testLockScreen() {
-        val context = getApplication<Application>()
-        when (PowerActionController.lockScreen(context, source = "Test manuale")) {
+        when (
+            PowerActionController.executeAction(
+                context = context,
+                action = action,
+                source = localized.getString(R.string.source_manual_test),
+                heavyHaptic = heavyHaptic,
+            )
+        ) {
             PowerActionResult.Success -> Unit
             PowerActionResult.AccessibilityRequired -> {
                 _uiState.update {
                     it.copy(
-                        snackbarMessage = context.getString(R.string.test_accessibility_required_msg)
+                        snackbarMessage = localized.getString(R.string.test_accessibility_required_msg)
+                    )
+                }
+            }
+
+            PowerActionResult.CameraPermissionRequired -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarMessage = localized.getString(R.string.camera_permission_required)
+                    )
+                }
+            }
+
+            PowerActionResult.Unsupported -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarMessage = localized.getString(R.string.test_action_unsupported_msg)
                     )
                 }
             }
 
             PowerActionResult.Failed -> {
                 _uiState.update {
-                    it.copy(snackbarMessage = context.getString(R.string.test_lock_failed_msg))
-                }
-            }
-        }
-    }
-
-    fun testPowerMenu() {
-        val context = getApplication<Application>()
-        when (PowerActionController.openPowerMenu(context, source = "Test manuale")) {
-            PowerActionResult.Success -> Unit
-            PowerActionResult.AccessibilityRequired -> {
-                _uiState.update {
                     it.copy(
-                        snackbarMessage = context.getString(R.string.test_accessibility_required_msg)
-                    )
-                }
-            }
-
-            PowerActionResult.Failed -> {
-                _uiState.update {
-                    it.copy(
-                        snackbarMessage = context.getString(R.string.test_power_menu_failed_msg)
+                        snackbarMessage = localized.getString(R.string.test_action_failed_msg)
                     )
                 }
             }
@@ -180,11 +180,6 @@ class QinPowerViewModel(application: Application) : AndroidViewModel(application
 
     fun dismissSnackbar() {
         _uiState.update { it.copy(snackbarMessage = null) }
-    }
-
-    override fun onCleared() {
-        PowerActionController.cancelKeyCapture()
-        super.onCleared()
     }
 }
 
@@ -216,12 +211,13 @@ object SystemSettingsIntents {
     }
 
     fun openDeviceAdminActivation(context: Context) {
+        val localized = AppLanguageManager.localizedContext(context)
         val component = ComponentName(context, PowerDeviceAdminReceiver::class.java)
         val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component)
             putExtra(
                 DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                context.getString(R.string.device_admin_description),
+                localized.getString(R.string.device_admin_description),
             )
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Qin Power</string>
+    <string name="app_subtitle">التحكم في زر المساعد · Qin</string>
+
+    <!-- System service labels & descriptions -->
+    <string name="accessibility_service_label">Qin Power (زر المساعد)</string>
+    <string name="accessibility_service_description">يتيح لتطبيق Qin Power إطفاء الشاشة وفتح قائمة التشغيل وإعادة التشغيل والتقاط لقطات الشاشة وتنفيذ اختصارات النظام. لا يقرأ ولا يجمع محتوى الشاشة أبداً.</string>
+    <string name="device_admin_label">Qin Power (قفل الشاشة)</string>
+    <string name="device_admin_description">يتيح إطفاء الشاشة على إصدارات أندرويد الأقدم من Android 9.</string>
+
+    <!-- Overflow menu & language picker -->
+    <string name="menu_language">اللغة</string>
+    <string name="menu_refresh_status">تحديث الحالة</string>
+    <string name="language_dialog_title">لغة التطبيق</string>
+    <string name="language_dialog_close">إغلاق</string>
+    <string name="language_system_default_title">لغة النظام الافتراضية</string>
+    <string name="language_system_default_subtitle">اتباع لغة الجهاز</string>
+    <string name="language_region_default">الافتراضي</string>
+    <string name="language_region_europe">أوروبا</string>
+    <string name="language_region_asia">آسيا</string>
+    <string name="language_region_middle_east">الشرق الأوسط</string>
+
+    <!-- Status header -->
+    <string name="status_ready">جاهز</string>
+    <string name="status_setup_needed">إعداد</string>
+
+    <!-- Mapping schematic & intro instructions -->
+    <string name="mapping_section_title">وظائف زر المساعد</string>
+    <string name="mapping_intro_hint">خصّص ما يفعله زر المساعد في جهاز Qin عند الضغطة الواحدة (1×) أو الضغطة المزدوجة السريعة (2×). انقر على إحدى البطاقات أدناه لتغيير الإجراء.</string>
+    <string name="mapping_single_mode_label">ضغطة واحدة</string>
+    <string name="mapping_double_mode_label">ضغطة مزدوجة</string>
+    <string name="mapping_tap_to_change">تغيير</string>
+    <string name="mapping_double_disabled_badge">معطّل</string>
+
+    <!-- Action picker dialog -->
+    <string name="action_picker_single_title">إجراء الضغطة الواحدة</string>
+    <string name="action_picker_double_title">إجراء الضغطة المزدوجة</string>
+    <string name="action_picker_close">إغلاق</string>
+    <string name="badge_requires_accessibility">إمكانية الوصول</string>
+    <string name="badge_requires_camera">الكاميرا</string>
+
+    <!-- Action categories -->
+    <string name="category_power">الطاقة والشاشة</string>
+    <string name="category_utility">الأدوات والكاميرا</string>
+    <string name="category_media">الصوت والوسائط</string>
+    <string name="category_system">اختصارات النظام</string>
+
+    <!-- Actions: Power & Screen -->
+    <string name="action_toggle_screen_title">تشغيل / إطفاء الشاشة</string>
+    <string name="action_toggle_screen_desc">يوقظ الشاشة إذا كانت مطفأة أو يقفلها إذا كانت مضاءة</string>
+    <string name="action_power_menu_title">قائمة التشغيل / إعادة التشغيل</string>
+    <string name="action_power_menu_desc">يفتح قائمة أندرويد الأصلية لإيقاف التشغيل أو إعادة التشغيل</string>
+    <string name="action_none_title">لا شيء (معطّل)</string>
+    <string name="action_none_desc">عدم تنفيذ أي إجراء عند هذه الضغطة</string>
+
+    <!-- Actions: Utilities & Camera -->
+    <string name="action_flashlight_title">المصباح اليدوي</string>
+    <string name="action_flashlight_desc">تشغيل أو إطفاء فلاش LED الخلفي (يعمل والشاشة مطفأة)</string>
+    <string name="action_screenshot_title">لقطة شاشة</string>
+    <string name="action_screenshot_desc">يلتقط الشاشة الحالية ويحفظها في المعرض</string>
+    <string name="action_open_camera_title">فتح الكاميرا</string>
+    <string name="action_open_camera_desc">يشغّل تطبيق الكاميرا فوراً</string>
+    <string name="action_quick_photo_title">التقاط صورة سريعة</string>
+    <string name="action_quick_photo_desc">يلتقط صورة فوراً ويحفظها في Pictures/QinPower</string>
+
+    <!-- Actions: Audio & Media -->
+    <string name="action_ringer_title">وضع الرنين</string>
+    <string name="action_ringer_desc">يبدّل بين الصوت والاهتزاز والصامت</string>
+    <string name="action_media_play_pause_title">تشغيل / إيقاف مؤقت</string>
+    <string name="action_media_play_pause_desc">يتحكم في تشغيل الموسيقى أو البودكاست النشط</string>
+    <string name="action_media_next_title">المقطع التالي</string>
+    <string name="action_media_next_desc">ينتقل إلى الأغنية أو المقطع الصوتي التالي</string>
+
+    <!-- Actions: System Shortcuts -->
+    <string name="action_notifications_title">الإشعارات</string>
+    <string name="action_notifications_desc">يفتح لوحة الإشعارات</string>
+    <string name="action_quick_settings_title">الإعدادات السريعة</string>
+    <string name="action_quick_settings_desc">يفتح اختصارات Wi-Fi والبلوتوث والسطوع</string>
+    <string name="action_home_title">الشاشة الرئيسية</string>
+    <string name="action_home_desc">يعود مباشرة إلى الشاشة الرئيسية</string>
+    <string name="action_recents_title">التطبيقات الأخيرة</string>
+    <string name="action_recents_desc">يفتح قائمة التطبيقات المفتوحة مؤخراً</string>
+
+    <!-- Setup steps -->
+    <string name="setup_section_title">الإعداد الأولي</string>
+    <string name="step_assistant_title">1. تطبيق المساعد الافتراضي</string>
+    <string name="step_assistant_desc">اختر Qin Power كتطبيق المساعد الرقمي للتحكم بالضغطة الواحدة والمزدوجة لزر المساعد في جهاز Qin.</string>
+    <string name="step_assistant_active">تم اختياره كمساعد</string>
+    <string name="step_assistant_inactive">لم يتم اختياره بعد</string>
+    <string name="step_assistant_button">تعيين المساعد</string>
+    <string name="step_assistant_button_change">فتح الإعدادات</string>
+
+    <string name="step_accessibility_title">2. خدمة إمكانية الوصول</string>
+    <string name="step_accessibility_desc">مطلوبة لقفل الشاشة وفتح قائمة التشغيل والتقاط لقطات الشاشة وتنفيذ اختصارات النظام.</string>
+    <string name="step_accessibility_active">الخدمة مفعّلة</string>
+    <string name="step_accessibility_inactive">الخدمة معطّلة</string>
+    <string name="step_accessibility_button">تفعيل إمكانية الوصول</string>
+    <string name="step_accessibility_button_manage">إدارة</string>
+
+    <string name="step_admin_title">مسؤول الجهاز (Android &lt; 9)</string>
+    <string name="step_admin_desc">مطلوب فقط في الإصدارات الأقدم من Android 9 لقفل الشاشة.</string>
+    <string name="step_admin_active">مفعّل</string>
+    <string name="step_admin_inactive">غير مفعّل</string>
+    <string name="step_admin_button">تفعيل القفل</string>
+
+    <!-- Quick test actions & feedback -->
+    <string name="test_section_title">اختبار سريع</string>
+    <string name="test_single_prefix">1× %1$s</string>
+    <string name="test_double_prefix">2× %1$s</string>
+    <string name="test_accessibility_required_msg">قم بتفعيل خدمة إمكانية الوصول لـ Qin Power في الإعدادات أولاً.</string>
+    <string name="test_action_failed_msg">تعذر تنفيذ هذا الإجراء على هذا الجهاز.</string>
+    <string name="test_action_unsupported_msg">هذا الإجراء غير مدعوم على هذا الجهاز.</string>
+    <string name="test_action_none_msg">لا يوجد إجراء مخصّص لهذا الأمر.</string>
+    <string name="camera_permission_required">يلزم منح إذن الكاميرا لالتقاط صورة سريعة.</string>
+    <string name="camera_permission_granted">تم منح إذن الكاميرا. الالتقاط السريع جاهز.</string>
+    <string name="camera_permission_denied">تم رفض إذن الكاميرا. امنحه لاستخدام الالتقاط السريع.</string>
+    <string name="quick_photo_capturing">جارٍ التقاط الصورة…</string>
+    <string name="quick_photo_saved">تم حفظ الصورة في المعرض</string>
+    <string name="quick_photo_failed">تعذر التقاط الصورة</string>
+
+    <!-- Calibration -->
+    <string name="tuning_section_title">معايرة QIN</string>
+    <string name="double_tap_window_title">نافذة الضغط المزدوج</string>
+    <string name="double_tap_window_desc">الافتراضي: %1$d ms · قيم أقل: استجابة أسرع للضغطة الواحدة · قيم أعلى: ضغط مزدوج أسهل</string>
+    <string name="double_tap_disabled_hint">الضغط المزدوج معطّل: تُنفّذ الضغطة الواحدة فوراً دون أي تأخير.</string>
+    <string name="duration_ms_value">%1$d ms</string>
+
+    <string name="haptic_title">الاستجابة اللمسية</string>
+    <string name="haptic_desc">اهتزاز خفيف عند تنفيذ إجراء عبر زر المساعد</string>
+
+    <!-- Telemetry & runtime action logs -->
+    <string name="telemetry_section_title">النشاط الأخير والتشخيص</string>
+    <string name="telemetry_empty">لم يتم تنفيذ أي أمر بعد. اضغط على زر المساعد للتجربة.</string>
+    <string name="telemetry_assist_event_label">مشغّل المساعد:</string>
+    <string name="telemetry_none">—</string>
+
+    <string name="log_screen_on">تم تشغيل الشاشة · %1$s</string>
+    <string name="log_screen_off">تم إطفاء الشاشة · %1$s</string>
+    <string name="log_power_menu">قائمة التشغيل / إعادة التشغيل · %1$s</string>
+    <string name="log_flashlight_on">تم تشغيل المصباح · %1$s</string>
+    <string name="log_flashlight_off">تم إطفاء المصباح · %1$s</string>
+    <string name="log_generic_action">%1$s · %2$s</string>
+    <string name="ringer_mode_normal">الرنين: صوت</string>
+    <string name="ringer_mode_vibrate">الرنين: اهتزاز</string>
+    <string name="ringer_mode_silent">الرنين: صامت</string>
+    <string name="source_single_press">ضغطة واحدة</string>
+    <string name="source_double_press">ضغطة مزدوجة</string>
+    <string name="source_manual_test">اختبار يدوي</string>
+
+    <!-- Accessibility / content descriptions -->
+    <string name="cd_power_emblem">أيقونة تحكم Qin Power</string>
+    <string name="cd_single_press_icon">أيقونة إجراء الضغطة الواحدة</string>
+    <string name="cd_double_press_icon">أيقونة إجراء الضغطة المزدوجة</string>
+    <string name="cd_step_status">حالة خطوة الإعداد</string>
+    <string name="cd_more_options">خيارات إضافية</string>
+</resources>

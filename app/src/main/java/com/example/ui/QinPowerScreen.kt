@@ -1,5 +1,11 @@
 package com.example.ui
 
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +23,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,13 +36,22 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
+import com.example.data.AppLanguageManager
+import com.example.data.ButtonAction
 import com.example.ui.components.ActionMappingHeroCard
+import com.example.ui.components.ActionPickerDialog
 import com.example.ui.components.CalibrationCard
 import com.example.ui.components.HardwareStatusHeader
+import com.example.ui.components.LanguagePickerDialog
 import com.example.ui.components.QuickTestSection
 import com.example.ui.components.SectionHeaderLabel
 import com.example.ui.components.SetupStepCard
 import com.example.ui.components.TelemetryFooterCard
+
+private enum class PressMode {
+    SINGLE,
+    DOUBLE,
+}
 
 @Composable
 fun QinPowerScreen(
@@ -43,6 +60,23 @@ fun QinPowerScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var editingPressMode by remember { mutableStateOf<PressMode?>(null) }
+    var pendingTestAfterCameraPermission by remember { mutableStateOf<PressMode?>(null) }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        viewModel.onCameraPermissionResult(granted)
+        val pending = pendingTestAfterCameraPermission
+        pendingTestAfterCameraPermission = null
+        if (granted && pending != null) {
+            when (pending) {
+                PressMode.SINGLE -> viewModel.testSinglePressAction()
+                PressMode.DOUBLE -> viewModel.testDoublePressAction()
+            }
+        }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refreshSystemStatus()
@@ -52,6 +86,53 @@ fun QinPowerScreen(
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
         viewModel.dismissSnackbar()
+    }
+
+    if (showLanguageDialog) {
+        LanguagePickerDialog(
+            selectedTag = uiState.selectedLanguageTag,
+            onSelectLanguage = { option ->
+                showLanguageDialog = false
+                context.findActivity()?.let { activity ->
+                    AppLanguageManager.setSelectedLanguageTag(activity, option.tag)
+                }
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
+    editingPressMode?.let { mode ->
+        val dialogTitle = stringResource(
+            if (mode == PressMode.SINGLE) {
+                R.string.action_picker_single_title
+            } else {
+                R.string.action_picker_double_title
+            }
+        )
+        val currentSelection = if (mode == PressMode.SINGLE) {
+            uiState.settings.singlePressAction
+        } else {
+            uiState.settings.doublePressAction
+        }
+
+        ActionPickerDialog(
+            title = dialogTitle,
+            selectedAction = currentSelection,
+            isAccessibilityEnabled = uiState.isAccessibilityEnabled,
+            hasCameraPermission = uiState.hasCameraPermission,
+            onSelectAction = { action ->
+                editingPressMode = null
+                if (mode == PressMode.SINGLE) {
+                    viewModel.setSinglePressAction(action)
+                } else {
+                    viewModel.setDoublePressAction(action)
+                }
+                if (action.requiresCameraPermission && !uiState.hasCameraPermission) {
+                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                }
+            },
+            onDismiss = { editingPressMode = null },
+        )
     }
 
     Scaffold(
@@ -76,12 +157,17 @@ fun QinPowerScreen(
                 item(key = "header") {
                     HardwareStatusHeader(
                         isReady = uiState.isFullyReady,
+                        onLanguageClick = { showLanguageDialog = true },
                         onRefreshClick = viewModel::refreshSystemStatus,
                     )
                 }
 
                 item(key = "hero_mapping") {
-                    ActionMappingHeroCard(settings = uiState.settings)
+                    ActionMappingHeroCard(
+                        settings = uiState.settings,
+                        onConfigureSinglePress = { editingPressMode = PressMode.SINGLE },
+                        onConfigureDoublePress = { editingPressMode = PressMode.DOUBLE },
+                    )
                 }
 
                 item(key = "setup_header") {
@@ -164,21 +250,38 @@ fun QinPowerScreen(
 
                 item(key = "quick_test") {
                     QuickTestSection(
-                        onTestLockScreen = viewModel::testLockScreen,
-                        onTestPowerMenu = viewModel::testPowerMenu,
+                        singleAction = uiState.settings.singlePressAction,
+                        doubleAction = uiState.settings.doublePressAction,
+                        onTestSingle = {
+                            if (
+                                uiState.settings.singlePressAction.requiresCameraPermission &&
+                                !uiState.hasCameraPermission
+                            ) {
+                                pendingTestAfterCameraPermission = PressMode.SINGLE
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            } else {
+                                viewModel.testSinglePressAction()
+                            }
+                        },
+                        onTestDouble = {
+                            if (
+                                uiState.settings.doublePressAction.requiresCameraPermission &&
+                                !uiState.hasCameraPermission
+                            ) {
+                                pendingTestAfterCameraPermission = PressMode.DOUBLE
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            } else {
+                                viewModel.testDoublePressAction()
+                            }
+                        },
                     )
                 }
 
                 item(key = "calibration") {
                     CalibrationCard(
                         settings = uiState.settings,
-                        isListeningForKey = uiState.isListeningForKey,
-                        onToggleKeyCapture = viewModel::toggleKeyCapture,
-                        onResetCustomKey = viewModel::resetCustomKey,
                         onDoubleTapWindowMsChanged = viewModel::setDoubleTapWindowMs,
-                        onLongPressMsChanged = viewModel::setLongPressMs,
                         onHapticChanged = viewModel::setHapticFeedbackEnabled,
-                        onDoubleTapFallbackChanged = viewModel::setDoubleTapFallbackEnabled,
                     )
                 }
 
@@ -186,11 +289,16 @@ fun QinPowerScreen(
                     TelemetryFooterCard(
                         lastActionSummary = uiState.settings.lastActionSummary,
                         lastActionTimestampMs = uiState.settings.lastActionTimestampMs,
-                        lastPhysicalKeyInfo = uiState.diagnostics.lastPhysicalKeyInfo,
                         lastAssistEventInfo = uiState.diagnostics.lastAssistEventInfo,
                     )
                 }
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

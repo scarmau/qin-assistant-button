@@ -1,39 +1,60 @@
 # Qin Power
 
-A lightweight Android utility designed for the **Duoqin Qin F25** (and other Android devices with a dedicated Voice Assistant hardware key) that turns the physical Assistant button into a practical screen power and shutdown/restart trigger.
+A lightweight Android utility designed for **Duoqin (Qin)** phones — such as the **Qin F25** (and potentially other Qin models like the **Qin F22 Pro**, **Qin F21**, and **Qin J36**, or other Android devices with a dedicated Voice Assistant hardware key) — that turns the physical Assistant button into a customizable two-gesture shortcut key (**Single Press** and **Quick Double Press**).
+
+> **Device Compatibility Note:** This app has been **tested only on the Duoqin Qin F25**. It may also work on other Qin models (such as the **Qin F22 Pro**, **Qin F21**, and **Qin J36**) or Android phones with a dedicated Assistant button, but functionality on those devices has **not** been tested.
 
 ## Features
 
-- **Single Press — Screen On / Off**: Wakes the display when off, and turns off / locks the screen when awake (`GLOBAL_ACTION_LOCK_SCREEN` on Android 9+ to keep biometric unlock working, with an optional Device Admin fallback for Android 7–8).
-- **Quick Double Press — Power & Restart Menu**: Opens the native Android shutdown / reboot dialog (`GLOBAL_ACTION_POWER_DIALOG`), with a configurable double-tap timing window (`200–600 ms`, default `320 ms`).
+- **Customizable Single Press (1×) & Quick Double Press (2×)**: Assign any action independently to either trigger from a categorized action picker, or set Double Press to **None** for instant zero-delay Single Press execution.
+- **Categorized Actions**:
+  - **Power & Screen**: Screen on / off (`GLOBAL_ACTION_LOCK_SCREEN` on Android 9+ to keep biometric unlock working, with Device Admin fallback on Android 7–8), Power / restart menu (`GLOBAL_ACTION_POWER_DIALOG`), None (disabled).
+  - **Utilities & Camera**: Flashlight toggle (works even with the screen off), Screenshot, Open camera, Quick photo (instant capture saved to `Pictures/QinPower`).
+  - **Audio & Media**: Cycle ringer mode (Sound / Vibrate / Silent), Media Play / Pause, Next track.
+  - **System Shortcuts**: Notifications shade, Quick Settings, Home screen, Recent apps.
 - **Headless Assistant Integration**: Runs `VoiceInteractionSession` with `setUiEnabled(false)` for fast, flicker-free execution without stealing window focus from your active app.
-- **Optional Long-Press Key Binding**: Supports detecting an alternate physical key (or the Assistant key itself if remapped via root/Magisk keylayout) to trigger the power menu via long press (`300–1200 ms`).
-- **Compact-Screen Friendly UI**: Clean Jetpack Compose (Material 3) interface tailored for compact keypad phones like the Qin F25 (`640×960`), complete with guided setup checks, one-tap test buttons, haptic feedback control, and live key/trigger diagnostics.
+- **Tunable Double-Press Window**: Adjust the double-press recognition timing (`200–600 ms`, default `320 ms`) plus optional haptic confirmation.
+- **Compact-Screen Friendly UI**: Clean Jetpack Compose (Material 3) interface tailored for compact Qin keypad phones (e.g. Qin F25 `640×960`), with guided setup checks, one-tap action tests, and live trigger diagnostics.
+- **Multilingual Support**: Follows the device language by default (falling back to English) with an in-app language picker accessible from the top-right overflow menu, including RTL layout support for Arabic.
 - **Privacy First**: Requires no internet permission, collects no telemetry, and never reads screen content.
+
+## Supported Languages
+
+| Region | Language | Native Name | Locale |
+| :--- | :--- | :--- | :--- |
+| Default | System Default | Follow device language | `Auto` |
+| Europe | English | English | `en` |
+| Europe | Italian | Italiano | `it` |
+| Europe | Spanish | Español | `es` |
+| Europe | French | Français | `fr` |
+| Europe | German | Deutsch | `de` |
+| Europe | Portuguese | Português | `pt` |
+| Asia | Chinese (Simplified) | 简体中文 | `zh-CN` |
+| Asia | Japanese | 日本語 | `ja` |
+| Asia | Korean | 한국어 | `ko` |
+| Middle East | Arabic | العربية | `ar` |
 
 ## Setup
 
-1. Install the APK on your Qin F25.
-2. Open **Qin Power** and complete the two guided steps:
-   - **Default Digital Assistant App**: Select **Qin Power** as your device's default digital assistant so Android routes the dedicated Assistant button to the app.
-   - **Accessibility Service**: Enable **Qin Power** in Accessibility settings so the app can lock the screen and open the native power/reboot dialog.
-3. Press the Assistant button once to turn the screen on/off, or press it twice quickly to open the Power / Restart menu.
+1. Install the APK on your Qin device.
+2. Open **Qin Power** and complete the guided steps:
+   - **Default Digital Assistant App**: Select **Qin Power** as your device's default digital assistant so Android routes single and double presses on the dedicated Assistant button to the app.
+   - **Accessibility Service**: Enable **Qin Power** in Accessibility settings when using Screen on/off, Power menu, Screenshot, or System Shortcuts.
+3. Tap the **Single press (1×)** or **Double press (2×)** card at the top of the screen to assign your preferred actions.
 
-## Note on Qin F25 Firmware & Long Press
+## Why Single Press & Quick Double Press?
 
-On stock (non-rooted) Qin F25 firmware, the system's `PhoneWindowManager` intercepts the dedicated Assistant button before Android forwards hardware `KeyEvent` streams to Accessibility services, emitting a single `VoiceInteractionSession` trigger (`invocation_type=7`) without separate press/release durations.
-
-- **Without root**: Use **Single Press** for screen on/off and **Quick Double Press** for the power/restart menu (enabled by default). You can also bind a different physical key that is not intercepted by the firmware for long-press detection inside the app's calibration section.
-- **With root (Magisk)**: If you remap the Assistant key's hardware scancode in `/system/usr/keylayout/*.kl` to a neutral keycode (for example, `PROG_BLUE WAKE`), Qin Power's Accessibility key filter will natively detect both short press and long press on that key.
+On stock Qin F25 firmware, the system's `PhoneWindowManager` intercepts the dedicated Assistant button before hardware `KeyEvent` streams reach Accessibility services, emitting a single `VoiceInteractionSession` trigger (`invocation_type=7`) without press/hold durations. Using **Single Press** and **Quick Double Press** gives reliable, instant two-action control on stock firmware without requiring root.
 
 ## Permissions & System Services
 
 | Capability | Purpose |
 | :--- | :--- |
-| `VoiceInteractionService` / `ACTION_ASSIST` | Allows selecting Qin Power as the Default Digital Assistant app and waking the device from lock screen. |
-| `AccessibilityService` (`flagRequestFilterKeyEvents`) | Performs `GLOBAL_ACTION_LOCK_SCREEN` and `GLOBAL_ACTION_POWER_DIALOG`, and listens for optional alternate physical keys. Does **not** request `canRetrieveWindowContent`. |
+| `VoiceInteractionService` / `ACTION_ASSIST` | Allows selecting Qin Power as the Default Digital Assistant app and intercepting the hardware key even from the lock screen. |
+| `AccessibilityService` | Performs `GLOBAL_ACTION_LOCK_SCREEN`, `GLOBAL_ACTION_POWER_DIALOG`, `GLOBAL_ACTION_TAKE_SCREENSHOT`, and system navigation shortcuts. Does **not** request `canRetrieveWindowContent`. |
+| `CAMERA` *(optional, runtime)* | Requested only if you assign or test the **Quick photo** action; photos are saved via MediaStore with zero storage permissions required. |
 | `WAKE_LOCK` | Reliably wakes the display when the Assistant button is pressed while the screen is off. |
-| `VIBRATE` | Optional subtle haptic feedback on screen lock and power menu actions. |
+| `VIBRATE` | Optional subtle haptic feedback when an assigned action runs. |
 | `DeviceAdminReceiver` *(optional, Android < 9 only)* | Fallback `force-lock` policy strictly for devices running Android 7–8 where `GLOBAL_ACTION_LOCK_SCREEN` is unavailable. |
 
 ## Tech Stack

@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Qin Power</string>
+    <string name="app_subtitle">Contrôle touche assistant · Qin</string>
+
+    <!-- System service labels & descriptions -->
+    <string name="accessibility_service_label">Qin Power (Touche Assistant)</string>
+    <string name="accessibility_service_description">Permet à Qin Power d\'éteindre l\'écran, d\'ouvrir le menu d\'alimentation, de faire des captures d\'écran et d\'exécuter des raccourcis système. Ne lit ni ne collecte jamais le contenu de l\'écran.</string>
+    <string name="device_admin_label">Qin Power (Verrouillage)</string>
+    <string name="device_admin_description">Permet d\'éteindre l\'écran sur les versions d\'Android antérieures à Android 9.</string>
+
+    <!-- Overflow menu & language picker -->
+    <string name="menu_language">Langue</string>
+    <string name="menu_refresh_status">Actualiser l\'état</string>
+    <string name="language_dialog_title">Langue de l\'application</string>
+    <string name="language_dialog_close">Fermer</string>
+    <string name="language_system_default_title">Par défaut du système</string>
+    <string name="language_system_default_subtitle">Suivre la langue de l\'appareil</string>
+    <string name="language_region_default">PAR DÉFAUT</string>
+    <string name="language_region_europe">EUROPE</string>
+    <string name="language_region_asia">ASIE</string>
+    <string name="language_region_middle_east">MOYEN-ORIENT</string>
+
+    <!-- Status header -->
+    <string name="status_ready">PRÊT</string>
+    <string name="status_setup_needed">CONFIG.</string>
+
+    <!-- Mapping schematic & intro instructions -->
+    <string name="mapping_section_title">FONCTIONS DE LA TOUCHE ASSISTANT</string>
+    <string name="mapping_intro_hint">Personnalisez la touche assistant de votre Qin pour un appui simple (1×) ou un double appui rapide (2×). Touchez une carte ci-dessous pour choisir l\'action.</string>
+    <string name="mapping_single_mode_label">Appui simple</string>
+    <string name="mapping_double_mode_label">Double appui</string>
+    <string name="mapping_tap_to_change">Modifier</string>
+    <string name="mapping_double_disabled_badge">OFF</string>
+
+    <!-- Action picker dialog -->
+    <string name="action_picker_single_title">Action d\'appui simple</string>
+    <string name="action_picker_double_title">Action de double appui</string>
+    <string name="action_picker_close">Fermer</string>
+    <string name="badge_requires_accessibility">Accessibilité</string>
+    <string name="badge_requires_camera">Caméra</string>
+
+    <!-- Action categories -->
+    <string name="category_power">ALIMENTATION ET ÉCRAN</string>
+    <string name="category_utility">OUTILS ET CAMÉRA</string>
+    <string name="category_media">AUDIO ET MÉDIA</string>
+    <string name="category_system">RACCOURCIS SYSTÈME</string>
+
+    <!-- Actions: Power & Screen -->
+    <string name="action_toggle_screen_title">Allumer / éteindre l\'écran</string>
+    <string name="action_toggle_screen_desc">Réveille l\'écran s\'il est éteint, ou le verrouille s\'il est allumé</string>
+    <string name="action_power_menu_title">Menu d\'alimentation</string>
+    <string name="action_power_menu_desc">Ouvre le menu natif Android pour éteindre ou redémarrer</string>
+    <string name="action_none_title">Aucune (désactivée)</string>
+    <string name="action_none_desc">Ne rien faire pour cet appui</string>
+
+    <!-- Actions: Utilities & Camera -->
+    <string name="action_flashlight_title">Lampe torche</string>
+    <string name="action_flashlight_desc">Allume ou éteint le flash LED arrière (même écran éteint)</string>
+    <string name="action_screenshot_title">Capture d\'écran</string>
+    <string name="action_screenshot_desc">Capture l\'écran actuel et l\'enregistre dans la Galerie</string>
+    <string name="action_open_camera_title">Ouvrir l\'appareil photo</string>
+    <string name="action_open_camera_desc">Lance immédiatement l\'application Appareil photo</string>
+    <string name="action_quick_photo_title">Photo rapide</string>
+    <string name="action_quick_photo_desc">Prend une photo instantanée et l\'enregistre dans Pictures/QinPower</string>
+
+    <!-- Actions: Audio & Media -->
+    <string name="action_ringer_title">Mode sonnerie</string>
+    <string name="action_ringer_desc">Alterne entre Son, Vibreur et Silencieux</string>
+    <string name="action_media_play_pause_title">Lecture / Pause</string>
+    <string name="action_media_play_pause_desc">Contrôle la lecture de la musique ou des podcasts</string>
+    <string name="action_media_next_title">Piste suivante</string>
+    <string name="action_media_next_desc">Passe au morceau ou à la piste audio suivante</string>
+
+    <!-- Actions: System Shortcuts -->
+    <string name="action_notifications_title">Notifications</string>
+    <string name="action_notifications_desc">Déroule le panneau des notifications</string>
+    <string name="action_quick_settings_title">Paramètres rapides</string>
+    <string name="action_quick_settings_desc">Ouvre les raccourcis Wi-Fi, Bluetooth et luminosité</string>
+    <string name="action_home_title">Écran d\'accueil</string>
+    <string name="action_home_desc">Revient directement à l\'écran d\'accueil</string>
+    <string name="action_recents_title">Applications récentes</string>
+    <string name="action_recents_desc">Ouvre le sélecteur d\'applications récentes</string>
+
+    <!-- Setup steps -->
+    <string name="setup_section_title">CONFIGURATION INITIALE</string>
+    <string name="step_assistant_title">1. Application d\'assistant par défaut</string>
+    <string name="step_assistant_desc">Sélectionnez Qin Power comme assistant numérique pour gérer les appuis simples et doubles sur la touche assistant de votre Qin.</string>
+    <string name="step_assistant_active">Sélectionnée comme assistant</string>
+    <string name="step_assistant_inactive">Pas encore sélectionnée</string>
+    <string name="step_assistant_button">Définir l\'assistant</string>
+    <string name="step_assistant_button_change">Ouvrir les paramètres</string>
+
+    <string name="step_accessibility_title">2. Service d\'accessibilité</string>
+    <string name="step_accessibility_desc">Requis pour verrouiller l\'écran, ouvrir le menu d\'alimentation, faire des captures d\'écran et utiliser les raccourcis système.</string>
+    <string name="step_accessibility_active">Service activé</string>
+    <string name="step_accessibility_inactive">Service désactivé</string>
+    <string name="step_accessibility_button">Activer l\'accessibilité</string>
+    <string name="step_accessibility_button_manage">Gérer</string>
+
+    <string name="step_admin_title">Administrateur de l\'appareil (Android &lt; 9)</string>
+    <string name="step_admin_desc">Requis uniquement sur les versions antérieures à Android 9 pour verrouiller l\'écran.</string>
+    <string name="step_admin_active">Actif</string>
+    <string name="step_admin_inactive">Inactif</string>
+    <string name="step_admin_button">Activer le verrouillage</string>
+
+    <!-- Quick test actions & feedback -->
+    <string name="test_section_title">TEST RAPIDE</string>
+    <string name="test_single_prefix">1× %1$s</string>
+    <string name="test_double_prefix">2× %1$s</string>
+    <string name="test_accessibility_required_msg">Activez d\'abord le service d\'accessibilité Qin Power dans les paramètres.</string>
+    <string name="test_action_failed_msg">Impossible d\'exécuter cette action sur cet appareil.</string>
+    <string name="test_action_unsupported_msg">Cette action n\'est pas prise en charge sur cet appareil.</string>
+    <string name="test_action_none_msg">Aucune action n\'est attribuée à cette commande.</string>
+    <string name="camera_permission_required">L\'autorisation Caméra est requise pour prendre une photo rapide.</string>
+    <string name="camera_permission_granted">Autorisation Caméra accordée. Photo rapide prête.</string>
+    <string name="camera_permission_denied">Autorisation Caméra refusée. Accordez-la pour utiliser Photo rapide.</string>
+    <string name="quick_photo_capturing">Prise de photo…</string>
+    <string name="quick_photo_saved">Photo enregistrée dans la Galerie</string>
+    <string name="quick_photo_failed">Impossible de prendre la photo</string>
+
+    <!-- Calibration -->
+    <string name="tuning_section_title">CALIBRAGE QIN</string>
+    <string name="double_tap_window_title">Délai de double appui</string>
+    <string name="double_tap_window_desc">Par défaut : %1$d ms · Valeurs basses : appui simple plus rapide · Valeurs hautes : double appui plus facile</string>
+    <string name="double_tap_disabled_hint">Double appui désactivé : l\'appui simple s\'exécute immédiatement sans délai.</string>
+    <string name="duration_ms_value">%1$d ms</string>
+
+    <string name="haptic_title">Retour haptique</string>
+    <string name="haptic_desc">Légère vibration lorsqu\'une action de la touche assistant est exécutée</string>
+
+    <!-- Telemetry & runtime action logs -->
+    <string name="telemetry_section_title">ACTIVITÉ RÉCENTE ET DIAGNOSTIC</string>
+    <string name="telemetry_empty">Aucune commande exécutée. Appuyez sur la touche assistant pour tester.</string>
+    <string name="telemetry_assist_event_label">Déclencheur assistant :</string>
+    <string name="telemetry_none">—</string>
+
+    <string name="log_screen_on">Écran allumé · %1$s</string>
+    <string name="log_screen_off">Écran éteint · %1$s</string>
+    <string name="log_power_menu">Menu d\'alimentation · %1$s</string>
+    <string name="log_flashlight_on">Lampe torche allumée · %1$s</string>
+    <string name="log_flashlight_off">Lampe torche éteinte · %1$s</string>
+    <string name="log_generic_action">%1$s · %2$s</string>
+    <string name="ringer_mode_normal">Sonnerie : Son</string>
+    <string name="ringer_mode_vibrate">Sonnerie : Vibreur</string>
+    <string name="ringer_mode_silent">Sonnerie : Silencieux</string>
+    <string name="source_single_press">Appui simple</string>
+    <string name="source_double_press">Double appui</string>
+    <string name="source_manual_test">Test manuel</string>
+
+    <!-- Accessibility / content descriptions -->
+    <string name="cd_power_emblem">Icône de contrôle Qin Power</string>
+    <string name="cd_single_press_icon">Icône d\'action d\'appui simple</string>
+    <string name="cd_double_press_icon">Icône d\'action de double appui</string>
+    <string name="cd_step_status">État de la configuration</string>
+    <string name="cd_more_options">Plus d\'options</string>
+</resources>

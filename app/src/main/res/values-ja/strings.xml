@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Qin Power</string>
+    <string name="app_subtitle">アシスタントキー制御 · Qin</string>
+
+    <!-- System service labels & descriptions -->
+    <string name="accessibility_service_label">Qin Power（アシスタントキー）</string>
+    <string name="accessibility_service_description">画面のオフ、電源・再起動メニューの表示、スクリーンショット撮影、システムショートカットの実行を行います。画面の内容を読み取ったり収集したりすることはありません。</string>
+    <string name="device_admin_label">Qin Power（画面ロック）</string>
+    <string name="device_admin_description">Android 9 未満の端末で画面をオフにするために使用します。</string>
+
+    <!-- Overflow menu & language picker -->
+    <string name="menu_language">言語</string>
+    <string name="menu_refresh_status">ステータスを更新</string>
+    <string name="language_dialog_title">アプリの言語</string>
+    <string name="language_dialog_close">閉じる</string>
+    <string name="language_system_default_title">システムデフォルト</string>
+    <string name="language_system_default_subtitle">端末の言語に従う</string>
+    <string name="language_region_default">デフォルト</string>
+    <string name="language_region_europe">ヨーロッパ</string>
+    <string name="language_region_asia">アジア</string>
+    <string name="language_region_middle_east">中東</string>
+
+    <!-- Status header -->
+    <string name="status_ready">準備完了</string>
+    <string name="status_setup_needed">設定が必要</string>
+
+    <!-- Mapping schematic & intro instructions -->
+    <string name="mapping_section_title">アシスタントキーの機能</string>
+    <string name="mapping_intro_hint">Qin 端末のアシスタントキーの1回押し（1×）と素早い2回押し（2×）に好きな機能を割り当てられます。下のカードをタップして変更してください。</string>
+    <string name="mapping_single_mode_label">1回押し</string>
+    <string name="mapping_double_mode_label">2回押し</string>
+    <string name="mapping_tap_to_change">変更</string>
+    <string name="mapping_double_disabled_badge">OFF</string>
+
+    <!-- Action picker dialog -->
+    <string name="action_picker_single_title">1回押しのアクション</string>
+    <string name="action_picker_double_title">2回押しのアクション</string>
+    <string name="action_picker_close">閉じる</string>
+    <string name="badge_requires_accessibility">ユーザー補助</string>
+    <string name="badge_requires_camera">カメラ</string>
+
+    <!-- Action categories -->
+    <string name="category_power">電源・画面</string>
+    <string name="category_utility">ユーティリティ・カメラ</string>
+    <string name="category_media">オーディオ・メディア</string>
+    <string name="category_system">システムショートカット</string>
+
+    <!-- Actions: Power & Screen -->
+    <string name="action_toggle_screen_title">画面オン / オフ</string>
+    <string name="action_toggle_screen_desc">消灯時は画面を点灯し、点灯時はロックします</string>
+    <string name="action_power_menu_title">電源 / 再起動メニュー</string>
+    <string name="action_power_menu_desc">Android 標準の電源オフ・再起動メニューを開きます</string>
+    <string name="action_none_title">なし（無効）</string>
+    <string name="action_none_desc">この操作では何も実行しません</string>
+
+    <!-- Actions: Utilities & Camera -->
+    <string name="action_flashlight_title">懐中電灯</string>
+    <string name="action_flashlight_desc">背面 LED ライトをオン・オフします（画面オフでも動作）</string>
+    <string name="action_screenshot_title">スクリーンショット</string>
+    <string name="action_screenshot_desc">現在の画面を撮影してギャラリーに保存します</string>
+    <string name="action_open_camera_title">カメラを開く</string>
+    <string name="action_open_camera_desc">カメラアプリをすぐに起動します</string>
+    <string name="action_quick_photo_title">クイック撮影</string>
+    <string name="action_quick_photo_desc">即座に写真を撮影し Pictures/QinPower に保存します</string>
+
+    <!-- Actions: Audio & Media -->
+    <string name="action_ringer_title">着信モード切替</string>
+    <string name="action_ringer_desc">着信音・バイブ・サイレントを切り替えます</string>
+    <string name="action_media_play_pause_title">再生 / 一時停止</string>
+    <string name="action_media_play_pause_desc">音楽やポッドキャストの再生を切り替えます</string>
+    <string name="action_media_next_title">次の曲</string>
+    <string name="action_media_next_desc">次のトラックへスキップします</string>
+
+    <!-- Actions: System Shortcuts -->
+    <string name="action_notifications_title">通知パネル</string>
+    <string name="action_notifications_desc">通知シェードを開きます</string>
+    <string name="action_quick_settings_title">クイック設定</string>
+    <string name="action_quick_settings_desc">Wi-Fi・Bluetooth・明るさパネルを開きます</string>
+    <string name="action_home_title">ホーム画面</string>
+    <string name="action_home_desc">ホーム画面へ直接戻ります</string>
+    <string name="action_recents_title">アプリ履歴</string>
+    <string name="action_recents_desc">最近使ったアプリの一覧を開きます</string>
+
+    <!-- Setup steps -->
+    <string name="setup_section_title">初期設定</string>
+    <string name="step_assistant_title">1. デフォルトのアシスタントアプリ</string>
+    <string name="step_assistant_desc">Qin Power をデジタルアシスタントに設定すると、Qin アシスタントキーの1回押し・2回押しを処理できます。</string>
+    <string name="step_assistant_active">アシスタントに設定済み</string>
+    <string name="step_assistant_inactive">未設定</string>
+    <string name="step_assistant_button">アシスタントを設定</string>
+    <string name="step_assistant_button_change">設定を開く</string>
+
+    <string name="step_accessibility_title">2. ユーザー補助サービス</string>
+    <string name="step_accessibility_desc">画面ロック、電源メニュー、スクリーンショット、システムショートカットの実行に必要です。</string>
+    <string name="step_accessibility_active">サービス有効</string>
+    <string name="step_accessibility_inactive">サービス無効</string>
+    <string name="step_accessibility_button">ユーザー補助を有効化</string>
+    <string name="step_accessibility_button_manage">管理</string>
+
+    <string name="step_admin_title">デバイス管理者（Android &lt; 9）</string>
+    <string name="step_admin_desc">Android 9 未満で画面をロックする場合のみ必要です。</string>
+    <string name="step_admin_active">有効</string>
+    <string name="step_admin_inactive">無効</string>
+    <string name="step_admin_button">ロックを有効化</string>
+
+    <!-- Quick test actions & feedback -->
+    <string name="test_section_title">クイックテスト</string>
+    <string name="test_single_prefix">1× %1$s</string>
+    <string name="test_double_prefix">2× %1$s</string>
+    <string name="test_accessibility_required_msg">先に設定で Qin Power のユーザー補助サービスを有効にしてください。</string>
+    <string name="test_action_failed_msg">この端末ではこのアクションを実行できませんでした。</string>
+    <string name="test_action_unsupported_msg">このアクションはこの端末でサポートされていません。</string>
+    <string name="test_action_none_msg">このトリガーにアクションが割り当てられていません。</string>
+    <string name="camera_permission_required">クイック撮影を使うにはカメラの権限が必要です。</string>
+    <string name="camera_permission_granted">カメラ権限が許可されました。クイック撮影が使えます。</string>
+    <string name="camera_permission_denied">カメラ権限が拒否されました。クイック撮影を使うには許可してください。</string>
+    <string name="quick_photo_capturing">撮影中…</string>
+    <string name="quick_photo_saved">写真をギャラリーに保存しました</string>
+    <string name="quick_photo_failed">写真を撮影できませんでした</string>
+
+    <!-- Calibration -->
+    <string name="tuning_section_title">QIN キャリブレーション</string>
+    <string name="double_tap_window_title">2回押しの判定時間</string>
+    <string name="double_tap_window_desc">デフォルト：%1$d ms · 短い：1回押しが高速 · 長い：2回押しが簡単</string>
+    <string name="double_tap_disabled_hint">2回押しは無効です：1回押しが遅延なしで即座に実行されます。</string>
+    <string name="duration_ms_value">%1$d ms</string>
+
+    <string name="haptic_title">触覚フィードバック</string>
+    <string name="haptic_desc">アシスタントキーのアクション実行時に軽く振動します</string>
+
+    <!-- Telemetry & runtime action logs -->
+    <string name="telemetry_section_title">最近のアクティビティと診断</string>
+    <string name="telemetry_empty">まだコマンドは実行されていません。アシスタントキーを押して試してください。</string>
+    <string name="telemetry_assist_event_label">アシスタントトリガー:</string>
+    <string name="telemetry_none">—</string>
+
+    <string name="log_screen_on">画面オン · %1$s</string>
+    <string name="log_screen_off">画面オフ · %1$s</string>
+    <string name="log_power_menu">電源 / 再起動メニュー · %1$s</string>
+    <string name="log_flashlight_on">懐中電灯オン · %1$s</string>
+    <string name="log_flashlight_off">懐中電灯オフ · %1$s</string>
+    <string name="log_generic_action">%1$s · %2$s</string>
+    <string name="ringer_mode_normal">着信モード：着信音</string>
+    <string name="ringer_mode_vibrate">着信モード：バイブ</string>
+    <string name="ringer_mode_silent">着信モード：サイレント</string>
+    <string name="source_single_press">1回押し</string>
+    <string name="source_double_press">2回押し</string>
+    <string name="source_manual_test">手動テスト</string>
+
+    <!-- Accessibility / content descriptions -->
+    <string name="cd_power_emblem">Qin Power コントロールアイコン</string>
+    <string name="cd_single_press_icon">1回押しアクションアイコン</string>
+    <string name="cd_double_press_icon">2回押しアクションアイコン</string>
+    <string name="cd_step_status">設定ステップのステータス</string>
+    <string name="cd_more_options">その他のオプション</string>
+</resources>

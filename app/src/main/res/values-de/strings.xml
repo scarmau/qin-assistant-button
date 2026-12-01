@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Qin Power</string>
+    <string name="app_subtitle">Assistententaste · Qin</string>
+
+    <!-- System service labels & descriptions -->
+    <string name="accessibility_service_label">Qin Power (Assistententaste)</string>
+    <string name="accessibility_service_description">Ermöglicht Qin Power das Ausschalten des Bildschirms, das Öffnen des Ein-/Aus-Menüs, Screenshots und Systemkürzel. Bildschirminhalte werden niemals gelesen oder gesammelt.</string>
+    <string name="device_admin_label">Qin Power (Bildschirmsperre)</string>
+    <string name="device_admin_description">Ermöglicht das Ausschalten des Bildschirms auf Android-Versionen vor Android 9.</string>
+
+    <!-- Overflow menu & language picker -->
+    <string name="menu_language">Sprache</string>
+    <string name="menu_refresh_status">Status aktualisieren</string>
+    <string name="language_dialog_title">App-Sprache</string>
+    <string name="language_dialog_close">Schließen</string>
+    <string name="language_system_default_title">Systemstandard</string>
+    <string name="language_system_default_subtitle">Gerätesprache verwenden</string>
+    <string name="language_region_default">STANDARD</string>
+    <string name="language_region_europe">EUROPA</string>
+    <string name="language_region_asia">ASIEN</string>
+    <string name="language_region_middle_east">NAHER OSTEN</string>
+
+    <!-- Status header -->
+    <string name="status_ready">BEREIT</string>
+    <string name="status_setup_needed">SETUP</string>
+
+    <!-- Mapping schematic & intro instructions -->
+    <string name="mapping_section_title">FUNKTIONEN DER ASSISTENTENTASTE</string>
+    <string name="mapping_intro_hint">Lege fest, was ein einfacher Druck (1×) oder ein schneller Doppeldruck (2×) auf der Qin-Assistententaste ausführt. Tippe unten auf eine Karte zum Ändern.</string>
+    <string name="mapping_single_mode_label">Einfacher Druck</string>
+    <string name="mapping_double_mode_label">Doppeldruck</string>
+    <string name="mapping_tap_to_change">Ändern</string>
+    <string name="mapping_double_disabled_badge">AUS</string>
+
+    <!-- Action picker dialog -->
+    <string name="action_picker_single_title">Aktion: Einfacher Druck</string>
+    <string name="action_picker_double_title">Aktion: Doppeldruck</string>
+    <string name="action_picker_close">Schließen</string>
+    <string name="badge_requires_accessibility">Bedienungshilfe</string>
+    <string name="badge_requires_camera">Kamera</string>
+
+    <!-- Action categories -->
+    <string name="category_power">EIN/AUS &amp; BILDSCHIRM</string>
+    <string name="category_utility">WERKZEUGE &amp; KAMERA</string>
+    <string name="category_media">AUDIO &amp; MEDIEN</string>
+    <string name="category_system">SYSTEMKÜRZEL</string>
+
+    <!-- Actions: Power & Screen -->
+    <string name="action_toggle_screen_title">Bildschirm ein / aus</string>
+    <string name="action_toggle_screen_desc">Weckt den Bildschirm auf oder sperrt ihn im aktiven Zustand</string>
+    <string name="action_power_menu_title">Ein-/Aus-Menü</string>
+    <string name="action_power_menu_desc">Öffnet das native Android-Menü zum Ausschalten oder Neustarten</string>
+    <string name="action_none_title">Keine (deaktiviert)</string>
+    <string name="action_none_desc">Bei diesem Druck nichts ausführen</string>
+
+    <!-- Actions: Utilities & Camera -->
+    <string name="action_flashlight_title">Taschenlampe</string>
+    <string name="action_flashlight_desc">Schaltet die LED-Taschenlampe ein oder aus (auch bei ausgeschaltetem Bildschirm)</string>
+    <string name="action_screenshot_title">Screenshot</string>
+    <string name="action_screenshot_desc">Nimmt den aktuellen Bildschirm auf und speichert ihn in der Galerie</string>
+    <string name="action_open_camera_title">Kamera öffnen</string>
+    <string name="action_open_camera_desc">Startet sofort die Kamera-App</string>
+    <string name="action_quick_photo_title">Schnellfoto</string>
+    <string name="action_quick_photo_desc">Nimmt sofort ein Foto auf und speichert es in Pictures/QinPower</string>
+
+    <!-- Actions: Audio & Media -->
+    <string name="action_ringer_title">Klingelmodus</string>
+    <string name="action_ringer_desc">Wechselt zwischen Ton, Vibration und Lautlos</string>
+    <string name="action_media_play_pause_title">Wiedergabe / Pause</string>
+    <string name="action_media_play_pause_desc">Steuert die aktive Musik- oder Podcast-Wiedergabe</string>
+    <string name="action_media_next_title">Nächster Titel</string>
+    <string name="action_media_next_desc">Springt zum nächsten Lied oder Audiotitel</string>
+
+    <!-- Actions: System Shortcuts -->
+    <string name="action_notifications_title">Benachrichtigungen</string>
+    <string name="action_notifications_desc">Öffnet die Benachrichtigungsleiste</string>
+    <string name="action_quick_settings_title">Schnelleinstellungen</string>
+    <string name="action_quick_settings_desc">Öffnet WLAN-, Bluetooth- und Helligkeitsregler</string>
+    <string name="action_home_title">Startbildschirm</string>
+    <string name="action_home_desc">Kehrt direkt zum Startbildschirm zurück</string>
+    <string name="action_recents_title">Letzte Apps</string>
+    <string name="action_recents_desc">Öffnet die Übersicht der zuletzt verwendeten Apps</string>
+
+    <!-- Setup steps -->
+    <string name="setup_section_title">ERSTEINRICHTUNG</string>
+    <string name="step_assistant_title">1. Standard-Assistenten-App</string>
+    <string name="step_assistant_desc">Wähle Qin Power als digitalen Assistenten, um Einfach- und Doppeldruck der Qin-Assistententaste zu steuern.</string>
+    <string name="step_assistant_active">Als Assistent ausgewählt</string>
+    <string name="step_assistant_inactive">Noch nicht ausgewählt</string>
+    <string name="step_assistant_button">Assistent festlegen</string>
+    <string name="step_assistant_button_change">Einstellungen öffnen</string>
+
+    <string name="step_accessibility_title">2. Bedienungshilfen-Dienst</string>
+    <string name="step_accessibility_desc">Erforderlich für Bildschirmsperre, Ein-/Aus-Menü, Screenshots und Systemkürzel.</string>
+    <string name="step_accessibility_active">Dienst aktiviert</string>
+    <string name="step_accessibility_inactive">Dienst deaktiviert</string>
+    <string name="step_accessibility_button">Bedienungshilfe aktivieren</string>
+    <string name="step_accessibility_button_manage">Verwalten</string>
+
+    <string name="step_admin_title">Geräteadministrator (Android &lt; 9)</string>
+    <string name="step_admin_desc">Nur auf Android-Versionen vor Android 9 zum Sperren des Bildschirms erforderlich.</string>
+    <string name="step_admin_active">Aktiv</string>
+    <string name="step_admin_inactive">Inaktiv</string>
+    <string name="step_admin_button">Sperre aktivieren</string>
+
+    <!-- Quick test actions & feedback -->
+    <string name="test_section_title">SCHNELLTEST</string>
+    <string name="test_single_prefix">1× %1$s</string>
+    <string name="test_double_prefix">2× %1$s</string>
+    <string name="test_accessibility_required_msg">Aktiviere zuerst den Bedienungshilfen-Dienst von Qin Power in den Einstellungen.</string>
+    <string name="test_action_failed_msg">Diese Aktion konnte auf diesem Gerät nicht ausgeführt werden.</string>
+    <string name="test_action_unsupported_msg">Diese Aktion wird auf diesem Gerät nicht unterstützt.</string>
+    <string name="test_action_none_msg">Diesem Auslöser ist keine Aktion zugewiesen.</string>
+    <string name="camera_permission_required">Für ein Schnellfoto ist die Kameraberechtigung erforderlich.</string>
+    <string name="camera_permission_granted">Kameraberechtigung erteilt. Schnellfoto ist bereit.</string>
+    <string name="camera_permission_denied">Kameraberechtigung verweigert. Erteile sie für Schnellfoto.</string>
+    <string name="quick_photo_capturing">Foto wird aufgenommen…</string>
+    <string name="quick_photo_saved">Foto in der Galerie gespeichert</string>
+    <string name="quick_photo_failed">Foto konnte nicht aufgenommen werden</string>
+
+    <!-- Calibration -->
+    <string name="tuning_section_title">QIN KALIBRIERUNG</string>
+    <string name="double_tap_window_title">Zeitfenster für Doppeldruck</string>
+    <string name="double_tap_window_desc">Standard: %1$d ms · Niedriger: schnellerer Einzeldruck · Höher: einfacherer Doppeldruck</string>
+    <string name="double_tap_disabled_hint">Doppeldruck deaktiviert: Einfacher Druck wird sofort ohne Verzögerung ausgeführt.</string>
+    <string name="duration_ms_value">%1$d ms</string>
+
+    <string name="haptic_title">Haptisches Feedback</string>
+    <string name="haptic_desc">Leichte Vibration beim Ausführen einer Aktion der Assistententaste</string>
+
+    <!-- Telemetry & runtime action logs -->
+    <string name="telemetry_section_title">LETZTE AKTIVITÄT &amp; DIAGNOSE</string>
+    <string name="telemetry_empty">Noch keine Befehle ausgeführt. Drücke die Assistententaste zum Testen.</string>
+    <string name="telemetry_assist_event_label">Assistent-Auslöser:</string>
+    <string name="telemetry_none">—</string>
+
+    <string name="log_screen_on">Bildschirm eingeschaltet · %1$s</string>
+    <string name="log_screen_off">Bildschirm ausgeschaltet · %1$s</string>
+    <string name="log_power_menu">Ein-/Aus-Menü · %1$s</string>
+    <string name="log_flashlight_on">Taschenlampe ein · %1$s</string>
+    <string name="log_flashlight_off">Taschenlampe aus · %1$s</string>
+    <string name="log_generic_action">%1$s · %2$s</string>
+    <string name="ringer_mode_normal">Klingelton: Ton</string>
+    <string name="ringer_mode_vibrate">Klingelton: Vibration</string>
+    <string name="ringer_mode_silent">Klingelton: Lautlos</string>
+    <string name="source_single_press">Einfacher Druck</string>
+    <string name="source_double_press">Doppeldruck</string>
+    <string name="source_manual_test">Manueller Test</string>
+
+    <!-- Accessibility / content descriptions -->
+    <string name="cd_power_emblem">Qin Power Steuerungssymbol</string>
+    <string name="cd_single_press_icon">Symbol für einfachen Druck</string>
+    <string name="cd_double_press_icon">Symbol für Doppeldruck</string>
+    <string name="cd_step_status">Einrichtungsstatus</string>
+    <string name="cd_more_options">Weitere Optionen</string>
+</resources>

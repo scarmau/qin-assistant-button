@@ -2,14 +2,11 @@ package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,18 +22,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Sensors
-import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -50,6 +47,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,10 +60,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.ButtonAction
 import com.example.data.PowerSettings
 import com.example.ui.theme.LocalStatusColors
 import java.text.SimpleDateFormat
@@ -87,10 +87,12 @@ fun SectionHeaderLabel(
 @Composable
 fun HardwareStatusHeader(
     isReady: Boolean,
+    onLanguageClick: () -> Unit,
     onRefreshClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val statusColors = LocalStatusColors.current
+    var menuExpanded by remember { mutableStateOf(false) }
     val ledColor by animateColorAsState(
         targetValue = if (isReady) statusColors.active else statusColors.standby,
         animationSpec = tween(250),
@@ -178,17 +180,63 @@ fun HardwareStatusHeader(
                 }
             }
 
-            IconButton(
-                onClick = onRefreshClick,
-                modifier = Modifier
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                    .testTag("refresh_status_button"),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = stringResource(R.string.cd_refresh_status),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Box {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .testTag("more_options_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(R.string.cd_more_options),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.menu_language),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Language,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onLanguageClick()
+                        },
+                        modifier = Modifier.testTag("menu_language_item"),
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.menu_refresh_status),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onRefreshClick()
+                        },
+                        modifier = Modifier.testTag("menu_refresh_status_item"),
+                    )
+                }
             }
         }
     }
@@ -197,28 +245,16 @@ fun HardwareStatusHeader(
 @Composable
 fun ActionMappingHeroCard(
     settings: PowerSettings,
+    onConfigureSinglePress: () -> Unit,
+    onConfigureDoublePress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-    val secondaryBadge = if (settings.doubleTapPowerMenuFallback) {
+    val doubleBadge = if (settings.isDoublePressEnabled) {
         "2× ≤${settings.doubleTapWindowMs}ms"
     } else {
-        "${settings.longPressMs}ms"
+        "2× · ${stringResource(R.string.mapping_double_disabled_badge)}"
     }
-    val secondaryTitle = stringResource(
-        if (settings.doubleTapPowerMenuFallback) {
-            R.string.mapping_double_title
-        } else {
-            R.string.mapping_long_title
-        }
-    )
-    val secondaryDesc = stringResource(
-        if (settings.doubleTapPowerMenuFallback) {
-            R.string.mapping_double_desc
-        } else {
-            R.string.mapping_long_desc
-        }
-    )
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -244,29 +280,41 @@ fun ActionMappingHeroCard(
                 .padding(16.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeaderLabel(text = stringResource(R.string.mapping_section_title))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SectionHeaderLabel(text = stringResource(R.string.mapping_section_title))
+                    Text(
+                        text = stringResource(R.string.mapping_intro_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
 
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val isCompact = maxWidth < 310.dp
                     if (isCompact) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            MappingTile(
-                                icon = Icons.Rounded.PowerSettingsNew,
-                                iconContentDescription = stringResource(R.string.cd_short_press_icon),
+                            ActionMappingTile(
+                                modeLabel = stringResource(R.string.mapping_single_mode_label),
                                 badgeText = "1×",
-                                title = stringResource(R.string.mapping_short_title),
-                                description = stringResource(R.string.mapping_short_desc),
+                                action = settings.singlePressAction,
+                                iconContentDescription = stringResource(R.string.cd_single_press_icon),
                                 accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.fillMaxWidth(),
+                                onClick = onConfigureSinglePress,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("configure_single_press_card"),
                             )
-                            MappingTile(
-                                icon = Icons.Rounded.RestartAlt,
-                                iconContentDescription = stringResource(R.string.cd_long_press_icon),
-                                badgeText = secondaryBadge,
-                                title = secondaryTitle,
-                                description = secondaryDesc,
+                            ActionMappingTile(
+                                modeLabel = stringResource(R.string.mapping_double_mode_label),
+                                badgeText = doubleBadge,
+                                action = settings.doublePressAction,
+                                iconContentDescription = stringResource(R.string.cd_double_press_icon),
                                 accent = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.fillMaxWidth(),
+                                onClick = onConfigureDoublePress,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("configure_double_press_card"),
                             )
                         }
                     } else {
@@ -274,62 +322,27 @@ fun ActionMappingHeroCard(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            MappingTile(
-                                icon = Icons.Rounded.PowerSettingsNew,
-                                iconContentDescription = stringResource(R.string.cd_short_press_icon),
+                            ActionMappingTile(
+                                modeLabel = stringResource(R.string.mapping_single_mode_label),
                                 badgeText = "1×",
-                                title = stringResource(R.string.mapping_short_title),
-                                description = stringResource(R.string.mapping_short_desc),
+                                action = settings.singlePressAction,
+                                iconContentDescription = stringResource(R.string.cd_single_press_icon),
                                 accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f),
+                                onClick = onConfigureSinglePress,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("configure_single_press_card"),
                             )
-                            MappingTile(
-                                icon = Icons.Rounded.RestartAlt,
-                                iconContentDescription = stringResource(R.string.cd_long_press_icon),
-                                badgeText = secondaryBadge,
-                                title = secondaryTitle,
-                                description = secondaryDesc,
+                            ActionMappingTile(
+                                modeLabel = stringResource(R.string.mapping_double_mode_label),
+                                badgeText = doubleBadge,
+                                action = settings.doublePressAction,
+                                iconContentDescription = stringResource(R.string.cd_double_press_icon),
                                 accent = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = settings.hasCustomKey && settings.customKeyLabel.isNotBlank() &&
-                        settings.doubleTapPowerMenuFallback,
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Keyboard,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.mapping_alt_key_badge,
-                                    settings.customKeyLabel,
-                                    settings.longPressMs,
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                onClick = onConfigureDoublePress,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("configure_double_press_card"),
                             )
                         }
                     }
@@ -340,20 +353,28 @@ fun ActionMappingHeroCard(
 }
 
 @Composable
-private fun MappingTile(
-    icon: ImageVector,
-    iconContentDescription: String,
+private fun ActionMappingTile(
+    modeLabel: String,
     badgeText: String,
-    title: String,
-    description: String,
+    action: ButtonAction,
+    iconContentDescription: String,
     accent: Color,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val effectiveAccent = if (action == ButtonAction.NONE) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        accent
+    }
+
     Surface(
-        modifier = modifier,
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+        border = BorderStroke(1.dp, effectiveAccent.copy(alpha = 0.35f)),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -368,38 +389,70 @@ private fun MappingTile(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.16f)),
+                        .background(effectiveAccent.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = icon,
+                        imageVector = action.icon,
                         contentDescription = iconContentDescription,
-                        tint = accent,
+                        tint = effectiveAccent,
                         modifier = Modifier.size(20.dp),
                     )
                 }
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = accent.copy(alpha = 0.14f),
+                    color = effectiveAccent.copy(alpha = 0.14f),
                 ) {
                     Text(
                         text = badgeText,
                         style = MaterialTheme.typography.labelMedium,
-                        color = accent,
+                        color = effectiveAccent,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = modeLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(action.titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(action.descRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Text(
+                    text = stringResource(R.string.mapping_tap_to_change),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = accent,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }
@@ -516,8 +569,10 @@ fun SetupStepCard(
 
 @Composable
 fun QuickTestSection(
-    onTestLockScreen: () -> Unit,
-    onTestPowerMenu: () -> Unit,
+    singleAction: ButtonAction,
+    doubleAction: ButtonAction,
+    onTestSingle: () -> Unit,
+    onTestDouble: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -526,16 +581,33 @@ fun QuickTestSection(
     ) {
         SectionHeaderLabel(text = stringResource(R.string.test_section_title))
 
+        val singleLabel = stringResource(
+            R.string.test_single_prefix,
+            stringResource(singleAction.titleRes),
+        )
+        val doubleLabel = stringResource(
+            R.string.test_double_prefix,
+            stringResource(doubleAction.titleRes),
+        )
+
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val stackVertically = maxWidth < 300.dp
+            val stackVertically = maxWidth < 310.dp
             if (stackVertically) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TestLockButton(
-                        onClick = onTestLockScreen,
+                    TestActionTonalButton(
+                        icon = singleAction.icon,
+                        label = singleLabel,
+                        enabled = singleAction != ButtonAction.NONE,
+                        testTag = "test_single_press_button",
+                        onClick = onTestSingle,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    TestPowerMenuButton(
-                        onClick = onTestPowerMenu,
+                    TestActionPrimaryButton(
+                        icon = doubleAction.icon,
+                        label = doubleLabel,
+                        enabled = doubleAction != ButtonAction.NONE,
+                        testTag = "test_double_press_button",
+                        onClick = onTestDouble,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -544,12 +616,20 @@ fun QuickTestSection(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    TestLockButton(
-                        onClick = onTestLockScreen,
+                    TestActionTonalButton(
+                        icon = singleAction.icon,
+                        label = singleLabel,
+                        enabled = singleAction != ButtonAction.NONE,
+                        testTag = "test_single_press_button",
+                        onClick = onTestSingle,
                         modifier = Modifier.weight(1f),
                     )
-                    TestPowerMenuButton(
-                        onClick = onTestPowerMenu,
+                    TestActionPrimaryButton(
+                        icon = doubleAction.icon,
+                        label = doubleLabel,
+                        enabled = doubleAction != ButtonAction.NONE,
+                        testTag = "test_double_press_button",
+                        onClick = onTestDouble,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -559,26 +639,31 @@ fun QuickTestSection(
 }
 
 @Composable
-private fun TestLockButton(
+private fun TestActionTonalButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    testTag: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     FilledTonalButton(
         onClick = onClick,
+        enabled = enabled,
         shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
         modifier = modifier
             .defaultMinSize(minHeight = 52.dp)
-            .testTag("test_lock_screen_button"),
+            .testTag(testTag),
     ) {
         Icon(
-            imageVector = Icons.Rounded.Lock,
-            contentDescription = stringResource(R.string.cd_lock_screen),
+            imageVector = icon,
+            contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.test_lock_button),
+            text = label,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -587,12 +672,17 @@ private fun TestLockButton(
 }
 
 @Composable
-private fun TestPowerMenuButton(
+private fun TestActionPrimaryButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    testTag: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
         colors = ButtonDefaults.buttonColors(
@@ -601,16 +691,16 @@ private fun TestPowerMenuButton(
         ),
         modifier = modifier
             .defaultMinSize(minHeight = 52.dp)
-            .testTag("test_power_menu_button"),
+            .testTag(testTag),
     ) {
         Icon(
-            imageVector = Icons.Rounded.PowerSettingsNew,
-            contentDescription = stringResource(R.string.cd_power_menu),
+            imageVector = icon,
+            contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.test_power_menu_button),
+            text = label,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -621,26 +711,10 @@ private fun TestPowerMenuButton(
 @Composable
 fun CalibrationCard(
     settings: PowerSettings,
-    isListeningForKey: Boolean,
-    onToggleKeyCapture: () -> Unit,
-    onResetCustomKey: () -> Unit,
     onDoubleTapWindowMsChanged: (Long) -> Unit,
-    onLongPressMsChanged: (Long) -> Unit,
     onHapticChanged: (Boolean) -> Unit,
-    onDoubleTapFallbackChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "key_listen_pulse")
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(650),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pulse_alpha",
-    )
-
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -653,18 +727,7 @@ fun CalibrationCard(
         ) {
             SectionHeaderLabel(text = stringResource(R.string.tuning_section_title))
 
-            // Primary Qin F25 setting: Double-tap power menu
-            SettingSwitchRow(
-                icon = Icons.Rounded.TouchApp,
-                title = stringResource(R.string.double_tap_fallback_title),
-                description = stringResource(R.string.double_tap_fallback_desc),
-                checked = settings.doubleTapPowerMenuFallback,
-                onCheckedChange = onDoubleTapFallbackChanged,
-                testTag = "double_tap_fallback_switch",
-            )
-
-            // Adjustable double-tap window slider
-            AnimatedVisibility(visible = settings.doubleTapPowerMenuFallback) {
+            AnimatedVisibility(visible = settings.isDoublePressEnabled) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -714,16 +777,26 @@ fun CalibrationCard(
                     )
 
                     Text(
-                        text = stringResource(R.string.double_tap_window_desc),
+                        text = stringResource(
+                            R.string.double_tap_window_desc,
+                            PowerSettings.DEFAULT_DOUBLE_TAP_WINDOW_MS,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
+            AnimatedVisibility(visible = !settings.isDoublePressEnabled) {
+                Text(
+                    text = stringResource(R.string.double_tap_disabled_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            // Haptic feedback switch
             SettingSwitchRow(
                 icon = Icons.Rounded.Vibration,
                 title = stringResource(R.string.haptic_title),
@@ -732,163 +805,6 @@ fun CalibrationCard(
                 onCheckedChange = onHapticChanged,
                 testTag = "haptic_feedback_switch",
             )
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            // Optional alternate physical key / root .kl long-press section
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeaderLabel(text = stringResource(R.string.alt_key_section_title))
-
-                Text(
-                    text = stringResource(R.string.alt_key_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Keyboard,
-                        contentDescription = stringResource(R.string.cd_key_detect_icon),
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.key_detect_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-
-                Text(
-                    text = if (settings.hasCustomKey && settings.customKeyLabel.isNotBlank()) {
-                        settings.customKeyLabel
-                    } else {
-                        stringResource(R.string.key_detect_default)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                AnimatedVisibility(visible = isListeningForKey) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = pulseAlpha),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Sensors,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.key_detect_listening),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = onToggleKeyCapture,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp)
-                            .testTag("detect_key_button"),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (isListeningForKey) {
-                                    R.string.key_detect_cancel
-                                } else {
-                                    R.string.key_detect_button
-                                }
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                    if (settings.hasCustomKey) {
-                        OutlinedButton(
-                            onClick = onResetCustomKey,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .defaultMinSize(minHeight = 48.dp)
-                                .testTag("reset_key_button"),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.key_detect_reset),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                }
-
-                // Long press duration slider (for alternate physical key or root .kl remap)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.long_press_duration_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    R.string.duration_ms_value,
-                                    settings.longPressMs,
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            )
-                        }
-                    }
-
-                    Slider(
-                        value = settings.longPressMs.toFloat(),
-                        onValueChange = { raw ->
-                            val stepped = ((raw / 50f).roundToLong() * 50L).coerceIn(
-                                PowerSettings.MIN_LONG_PRESS_MS,
-                                PowerSettings.MAX_LONG_PRESS_MS,
-                            )
-                            onLongPressMsChanged(stepped)
-                        },
-                        valueRange = PowerSettings.MIN_LONG_PRESS_MS.toFloat()..
-                            PowerSettings.MAX_LONG_PRESS_MS.toFloat(),
-                        steps = 17,
-                        colors = SliderDefaults.colors(
-                            thumbColor = MaterialTheme.colorScheme.tertiary,
-                            activeTrackColor = MaterialTheme.colorScheme.tertiary,
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("long_press_duration_slider"),
-                    )
-                }
-            }
         }
     }
 }
@@ -946,7 +862,6 @@ private fun SettingSwitchRow(
 fun TelemetryFooterCard(
     lastActionSummary: String,
     lastActionTimestampMs: Long,
-    lastPhysicalKeyInfo: String,
     lastAssistEventInfo: String,
     modifier: Modifier = Modifier,
 ) {
@@ -991,13 +906,9 @@ fun TelemetryFooterCard(
                 }
             }
 
-            if (lastPhysicalKeyInfo.isNotBlank() || lastAssistEventInfo.isNotBlank()) {
+            if (lastAssistEventInfo.isNotBlank()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val noneText = stringResource(R.string.telemetry_none)
-                DiagnosticLine(
-                    label = stringResource(R.string.telemetry_physical_key_label),
-                    value = lastPhysicalKeyInfo.ifBlank { noneText },
-                )
                 DiagnosticLine(
                     label = stringResource(R.string.telemetry_assist_event_label),
                     value = lastAssistEventInfo.ifBlank { noneText },
